@@ -112,3 +112,45 @@ $gt-muted: #64748B;
     .gt-hero { padding: 1.25rem; }
     .gt-kpi-value { font-size: 1.25rem; }
 }
+
+.gt-app a:not(.btn):not(.nav-link):not(.navbar-brand):not(.dropdown-item) {
+    color: $gt-accent-dark;
+    &:hover { color: $gt-primary; }
+}
+
+.gt-app .btn-primary {
+    background-color: $gt-primary;
+    border-color: $gt-primary;
+    color: #FFFFFF;
+    &:hover, &:focus {
+        background-color: #164E63;
+        border-color: #164E63;
+        color: #FFFFFF;
+    }
+}
+
+.gt-app .btn-outline-primary {
+    color: $gt-primary;
+    border-color: $gt-primary;
+    &:hover, &:focus {
+        background-color: $gt-primary;
+        border-color: $gt-primary;
+        color: #FFFFFF;
+    }
+}
+
+.gt-app .btn-outline-secondary {
+    color: $gt-muted;
+    border-color: $gt-border;
+    &:hover, &:focus {
+        background-color: $gt-bg;
+        border-color: $gt-muted;
+        color: $gt-primary;
+    }
+}
+
+.gt-app .form-control:focus,
+.gt-app .form-select:focus {
+    border-color: $gt-accent;
+    box-shadow: 0 0 0 0.2rem rgba(13, 148, 136, 0.18);
+}

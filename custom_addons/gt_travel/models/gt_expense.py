@@ -8,6 +8,7 @@ class GtExpense(models.Model):
 
     trip_id = fields.Many2one('gt.trip', required=True, ondelete='cascade', index=True)
     stop_id = fields.Many2one('gt.stop', ondelete='set null')
+    itinerary_item_id = fields.Many2one('gt.itinerary.item', ondelete='cascade')
     category = fields.Selection(
         [
             ('transport', 'Transport'),

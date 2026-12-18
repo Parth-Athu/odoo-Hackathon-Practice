@@ -103,6 +103,7 @@ class GtCity(models.Model):
                 params={
                     'q': clean_q,
                     'format': 'jsonv2',
+                    'accept-language': 'en',
                     'addressdetails': 1,
                     'limit': limit,
                 },
