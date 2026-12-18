@@ -7,8 +7,15 @@
     'data': [
         'security/gt_security.xml',
         'security/ir.model.access.csv',
+        'data/gt_data.xml',
         'views/backend_views.xml',
+        'views/website_templates.xml',
     ],
+    'assets': {
+        'web.assets_frontend': [
+            'gt_travel/static/src/scss/gt_style.scss',
+        ],
+    },
     'application': True,
     'installable': True,
     'license': 'LGPL-3',

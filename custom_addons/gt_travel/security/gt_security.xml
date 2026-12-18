@@ -25,13 +25,13 @@
         <field name="user_ids" eval="[Command.link(ref('base.user_root')), Command.link(ref('base.user_admin'))]"/>
     </record>
 
+    <!-- Internal user rules -->
     <record id="rule_gt_trip_user_own" model="ir.rule">
         <field name="name">GT Trip: own records only</field>
         <field name="model_id" ref="model_gt_trip"/>
         <field name="domain_force">[('owner_id', '=', user.id)]</field>
         <field name="groups" eval="[Command.link(ref('group_gt_user'))]"/>
     </record>
-
     <record id="rule_gt_trip_admin_all" model="ir.rule">
         <field name="name">GT Trip: admin full access</field>
         <field name="model_id" ref="model_gt_trip"/>
@@ -45,7 +45,6 @@
         <field name="domain_force">[('trip_id.owner_id', '=', user.id)]</field>
         <field name="groups" eval="[Command.link(ref('group_gt_user'))]"/>
     </record>
-
     <record id="rule_gt_stop_admin_all" model="ir.rule">
         <field name="name">GT Stop: admin full access</field>
         <field name="model_id" ref="model_gt_stop"/>
@@ -59,7 +58,6 @@
         <field name="domain_force">[('trip_id.owner_id', '=', user.id)]</field>
         <field name="groups" eval="[Command.link(ref('group_gt_user'))]"/>
     </record>
-
     <record id="rule_gt_item_admin_all" model="ir.rule">
         <field name="name">GT Itinerary Item: admin full access</field>
         <field name="model_id" ref="model_gt_itinerary_item"/>
@@ -73,11 +71,36 @@
         <field name="domain_force">[('trip_id.owner_id', '=', user.id)]</field>
         <field name="groups" eval="[Command.link(ref('group_gt_user'))]"/>
     </record>
-
     <record id="rule_gt_expense_admin_all" model="ir.rule">
         <field name="name">GT Expense: admin full access</field>
         <field name="model_id" ref="model_gt_expense"/>
         <field name="domain_force">[(1, '=', 1)]</field>
         <field name="groups" eval="[Command.link(ref('group_gt_admin'))]"/>
+    </record>
+
+    <!-- Portal user rules (users registered via /web/signup) -->
+    <record id="rule_gt_trip_portal_own" model="ir.rule">
+        <field name="name">GT Trip: portal own records only</field>
+        <field name="model_id" ref="model_gt_trip"/>
+        <field name="domain_force">[('owner_id', '=', user.id)]</field>
+        <field name="groups" eval="[Command.link(ref('base.group_portal'))]"/>
+    </record>
+    <record id="rule_gt_stop_portal_own" model="ir.rule">
+        <field name="name">GT Stop: portal own trips only</field>
+        <field name="model_id" ref="model_gt_stop"/>
+        <field name="domain_force">[('trip_id.owner_id', '=', user.id)]</field>
+        <field name="groups" eval="[Command.link(ref('base.group_portal'))]"/>
+    </record>
+    <record id="rule_gt_item_portal_own" model="ir.rule">
+        <field name="name">GT Itinerary Item: portal own trips only</field>
+        <field name="model_id" ref="model_gt_itinerary_item"/>
+        <field name="domain_force">[('trip_id.owner_id', '=', user.id)]</field>
+        <field name="groups" eval="[Command.link(ref('base.group_portal'))]"/>
+    </record>
+    <record id="rule_gt_expense_portal_own" model="ir.rule">
+        <field name="name">GT Expense: portal own trips only</field>
+        <field name="model_id" ref="model_gt_expense"/>
+        <field name="domain_force">[('trip_id.owner_id', '=', user.id)]</field>
+        <field name="groups" eval="[Command.link(ref('base.group_portal'))]"/>
     </record>
 </odoo>

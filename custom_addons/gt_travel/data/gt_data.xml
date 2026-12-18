@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data noupdate="1">
+        <record id="cron_gt_sync_fx_rates" model="ir.cron">
+            <field name="name">Globe Trotter: Sync Daily FX Rates</field>
+            <field name="model_id" ref="model_gt_fx_rate"/>
+            <field name="state">code</field>
+            <field name="code">model._cron_sync_fx_rates()</field>
+            <field name="user_id" ref="base.user_root"/>
+            <field name="interval_number">1</field>
+            <field name="interval_type">days</field>
+            <field name="active" eval="True"/>
+        </record>
+    </data>
+
+    <record id="action_server_gt_sync_cities" model="ir.actions.server">
+        <field name="name">Sync Starter Cities (Live API)</field>
+        <field name="model_id" ref="model_gt_city"/>
+        <field name="binding_model_id" ref="model_gt_city"/>
+        <field name="state">code</field>
+        <field name="code">model.action_sync_starter_cities()</field>
+    </record>
+</odoo>

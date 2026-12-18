@@ -1,0 +1,555 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="gt_layout" name="Globe Trotter Layout">
+        <t t-call="website.layout">
+            <t t-set="no_header" t-value="True"/>
+            <t t-set="no_footer" t-value="True"/>
+            <div id="wrap" class="gt-app d-flex flex-column">
+                <nav class="navbar navbar-expand-lg navbar-dark gt-navbar">
+                    <div class="container">
+                        <a class="navbar-brand d-flex align-items-center gap-2" href="/trips/dashboard">
+                            <span>Globe Trotter</span>
+                        </a>
+                        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#gtNavbar" aria-controls="gtNavbar" aria-expanded="false" aria-label="Toggle navigation">
+                            <span class="navbar-toggler-icon"/>
+                        </button>
+                        <div class="collapse navbar-collapse" id="gtNavbar">
+                            <ul class="navbar-nav me-auto mb-2 mb-lg-0 gap-lg-1 ms-lg-3">
+                                <li class="nav-item">
+                                    <a t-attf-class="nav-link #{'active' if nav_active == 'dashboard' else ''}" href="/trips/dashboard">Dashboard</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a t-attf-class="nav-link #{'active' if nav_active == 'trips' else ''}" href="/trips">My Trips</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a t-attf-class="nav-link #{'active' if nav_active == 'cities' else ''}" href="/explore/cities">Explore Cities</a>
+                                </li>
+                            </ul>
+                            <div class="d-flex flex-wrap align-items-center gap-2">
+                                <a href="/trips/new" class="btn gt-btn-accent btn-sm px-3">+ Plan Trip</a>
+                                <span class="text-white-50 small d-none d-sm-inline" t-out="request.env.user.name"/>
+                                <a href="/web/session/logout?redirect=/web/login" class="btn btn-outline-light btn-sm">Logout</a>
+                            </div>
+                        </div>
+                    </div>
+                </nav>
+
+                <main class="container py-4 flex-grow-1">
+                    <t t-out="0"/>
+                </main>
+
+                <footer class="border-top bg-white py-3 mt-4">
+                    <div class="container d-flex flex-wrap justify-content-between gap-2 small gt-muted">
+                        <span>Globe Trotter Practice Build (Odoo 19 + PostgreSQL)</span>
+                        <span>Live APIs: Frankfurter FX, Nominatim, Open-Meteo</span>
+                    </div>
+                </footer>
+            </div>
+        </t>
+    </template>
+
+    <!-- Screen 2: Dashboard -->
+    <template id="page_dashboard" name="GT Dashboard">
+        <t t-call="gt_travel.gt_layout">
+            <div t-if="sync_msg" class="alert alert-info alert-dismissible fade show py-2" role="alert">
+                <span t-out="sync_msg"/>
+                <button type="button" class="btn-close py-2" data-bs-dismiss="alert" aria-label="Close"/>
+            </div>
+
+            <div class="gt-hero mb-4">
+                <div class="row align-items-center g-3">
+                    <div class="col-lg-8">
+                        <div class="text-uppercase small text-white-50 fw-semibold mb-1">Travel Workspace</div>
+                        <h1 class="h3 fw-bold mb-2">Welcome back, <t t-out="user_name"/></h1>
+                        <p class="mb-0 text-white-75">Plan multi-city itineraries, fetch real-time FX rates and weather, and stay ready offline with PostgreSQL caching.</p>
+                    </div>
+                    <div class="col-lg-4 d-flex flex-wrap gap-2 justify-content-lg-end">
+                        <a href="/trips/new" class="btn gt-btn-accent px-4">+ Plan New Trip</a>
+                        <form action="/explore/cities/sync" method="post" class="d-inline">
+                            <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                            <input type="hidden" name="next" value="dashboard"/>
+                            <button type="submit" class="btn btn-outline-light">Sync Live Cities &amp; FX</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row g-3 mb-4">
+                <div class="col-6 col-lg-3">
+                    <div class="gt-card p-3 h-100">
+                        <div class="small gt-muted mb-1">Total Trips</div>
+                        <div class="gt-kpi-value" t-out="trip_count"/>
+                    </div>
+                </div>
+                <div class="col-6 col-lg-3">
+                    <div class="gt-card p-3 h-100">
+                        <div class="small gt-muted mb-1">Active / Upcoming</div>
+                        <div class="gt-kpi-value" t-out="upcoming_count"/>
+                    </div>
+                </div>
+                <div class="col-6 col-lg-3">
+                    <div class="gt-card p-3 h-100">
+                        <div class="small gt-muted mb-1">Planned Budget</div>
+                        <div class="gt-kpi-value" t-out="'%s %.0f' % (company_currency.symbol or company_currency.name, total_budget)"/>
+                    </div>
+                </div>
+                <div class="col-6 col-lg-3">
+                    <div class="gt-card p-3 h-100">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <span class="small gt-muted">FX 1 <t t-out="fx_base"/>/<t t-out="fx_quote"/></span>
+                            <span t-attf-class="gt-badge-sync #{'gt-badge-live' if fx_status == 'live' else ('gt-badge-offline' if fx_status == 'offline_fallback' else 'gt-badge-cache')}" t-out="fx_status"/>
+                        </div>
+                        <div class="gt-kpi-value">
+                            <t t-if="fx_rate" t-out="'%.2f' % fx_rate"/>
+                            <t t-else="">--</t>
+                        </div>
+                        <div class="small gt-muted" t-if="fx_date">Rate date: <t t-out="fx_date"/></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row g-4">
+                <div class="col-lg-7">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h2 class="h5 fw-bold mb-0">Recent Trips</h2>
+                        <a href="/trips" class="small text-decoration-none fw-semibold">View all</a>
+                    </div>
+                    <t t-if="recent_trips">
+                        <div class="row g-3">
+                            <div class="col-sm-6" t-foreach="recent_trips" t-as="trip">
+                                <div class="gt-card h-100 d-flex flex-column overflow-hidden">
+                                    <t t-if="trip.cover_image">
+                                        <img t-attf-src="/web/image/gt.trip/#{trip.id}/cover_image" class="w-100 gt-trip-cover" t-att-alt="trip.name"/>
+                                    </t>
+                                    <t t-else="">
+                                        <div class="gt-trip-cover d-flex align-items-end p-3 text-white fw-semibold">
+                                            <span t-out="trip.name"/>
+                                        </div>
+                                    </t>
+                                    <div class="p-3 d-flex flex-column flex-grow-1">
+                                        <div class="d-flex justify-content-between align-items-start gap-2 mb-1">
+                                            <h3 class="h6 fw-bold mb-0" t-out="trip.name"/>
+                                            <span class="badge text-bg-light border text-capitalize" t-out="trip.state"/>
+                                        </div>
+                                        <div class="small gt-muted mb-2">
+                                            <t t-out="trip.date_start"/> to <t t-out="trip.date_end"/>
+                                            <span> | </span>
+                                            <t t-out="trip.stop_count"/> stops
+                                        </div>
+                                        <div class="mt-auto d-flex justify-content-between align-items-center pt-2 border-top">
+                                            <span class="small fw-semibold" t-out="'%s %.0f' % (trip.currency_id.symbol or trip.currency_id.name, trip.total_cost)"/>
+                                            <a t-attf-href="/trips/#{trip.id}" class="btn btn-sm btn-outline-primary">Open</a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </t>
+                    <t t-else="">
+                        <div class="gt-card p-4 text-center">
+                            <p class="gt-muted mb-3">No trips yet. Create your first multi-city plan to get started.</p>
+                            <a href="/trips/new" class="btn gt-btn-accent btn-sm">+ Create First Trip</a>
+                        </div>
+                    </t>
+                </div>
+
+                <div class="col-lg-5">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h2 class="h5 fw-bold mb-0">Recommended Cities</h2>
+                        <a href="/explore/cities" class="small text-decoration-none fw-semibold">Explore</a>
+                    </div>
+                    <t t-if="cities">
+                        <div class="gt-card divide-y">
+                            <div t-foreach="cities" t-as="city" class="p-3 border-bottom d-flex justify-content-between align-items-center gap-2">
+                                <div>
+                                    <div class="fw-semibold" t-out="city.name"/>
+                                    <div class="small gt-muted">
+                                        <t t-out="city.country_id.name"/>
+                                        <t t-if="city.weather_summary">
+                                            <span> | </span>
+                                            <t t-out="'%.1f' % city.weather_temp_c"/>&#176;C (<t t-out="city.weather_summary"/>)
+                                        </t>
+                                    </div>
+                                </div>
+                                <a t-attf-href="/explore/cities?q=#{city.name}" class="btn btn-sm btn-outline-secondary">View</a>
+                            </div>
+                        </div>
+                    </t>
+                    <t t-else="">
+                        <div class="gt-card p-4 text-center">
+                            <p class="gt-muted mb-3">No cities cached yet. Click Sync Live Cities &amp; FX above to pull real data from Nominatim and Open-Meteo.</p>
+                        </div>
+                    </t>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <!-- Screen 4: My Trips -->
+    <template id="page_trip_list" name="GT Trip List">
+        <t t-call="gt_travel.gt_layout">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                <h1 class="h4 fw-bold mb-0">My Trips</h1>
+                <a href="/trips/new" class="btn gt-btn-accent btn-sm px-3">+ Plan New Trip</a>
+            </div>
+
+            <div class="d-flex flex-wrap gap-2 mb-4">
+                <t t-foreach="['all', 'draft', 'upcoming', 'ongoing', 'completed']" t-as="st">
+                    <a t-attf-href="/trips?status=#{st}"
+                       t-attf-class="btn btn-sm text-capitalize #{'gt-btn-accent' if active_status == st else 'btn-outline-secondary'}"
+                       t-out="st"/>
+                </t>
+            </div>
+
+            <t t-if="trips">
+                <div class="row g-3">
+                    <div class="col-md-6 col-lg-4" t-foreach="trips" t-as="trip">
+                        <div class="gt-card h-100 d-flex flex-column overflow-hidden">
+                            <t t-if="trip.cover_image">
+                                <img t-attf-src="/web/image/gt.trip/#{trip.id}/cover_image" class="w-100 gt-trip-cover" t-att-alt="trip.name"/>
+                            </t>
+                            <t t-else="">
+                                <div class="gt-trip-cover d-flex align-items-end p-3 text-white fw-semibold">
+                                    <span t-out="trip.name"/>
+                                </div>
+                            </t>
+                            <div class="p-3 d-flex flex-column flex-grow-1">
+                                <div class="d-flex justify-content-between align-items-start gap-2 mb-1">
+                                    <h2 class="h6 fw-bold mb-0" t-out="trip.name"/>
+                                    <span t-if="trip.is_overbudget" class="gt-badge-sync gt-badge-overbudget">Overbudget</span>
+                                    <span t-else="" class="badge text-bg-light border text-capitalize" t-out="trip.state"/>
+                                </div>
+                                <div class="small gt-muted mb-2">
+                                    <t t-out="trip.date_start"/> to <t t-out="trip.date_end"/>
+                                    (<t t-out="trip.duration_days"/> days, <t t-out="trip.stop_count"/> stops)
+                                </div>
+                                <div class="small mb-3">
+                                    Spend: <strong t-out="'%s %.2f' % (trip.currency_id.symbol or trip.currency_id.name, trip.total_cost)"/>
+                                    <span class="gt-muted"> / <t t-out="'%s %.2f' % (trip.currency_id.symbol or trip.currency_id.name, trip.budget_limit)"/></span>
+                                </div>
+                                <div class="mt-auto d-flex gap-2">
+                                    <a t-attf-href="/trips/#{trip.id}" class="btn btn-sm btn-primary flex-grow-1">Open Trip</a>
+                                    <form t-attf-action="/trips/#{trip.id}/delete" method="post" onsubmit="return confirm('Delete this trip permanently?');">
+                                        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </t>
+            <t t-else="">
+                <div class="gt-card p-5 text-center">
+                    <p class="gt-muted mb-3">No trips found for this filter.</p>
+                    <a href="/trips/new" class="btn gt-btn-accent btn-sm">Plan a New Trip</a>
+                </div>
+            </t>
+        </t>
+    </template>
+
+    <!-- Screen 3: Create Trip -->
+    <template id="page_trip_new" name="GT Create Trip">
+        <t t-call="gt_travel.gt_layout">
+            <nav aria-label="breadcrumb" class="mb-3">
+                <ol class="breadcrumb small mb-0">
+                    <li class="breadcrumb-item"><a href="/trips">My Trips</a></li>
+                    <li class="breadcrumb-item active" aria-current="page">Plan New Trip</li>
+                </ol>
+            </nav>
+
+            <div class="row justify-content-center">
+                <div class="col-lg-8">
+                    <div class="gt-card p-4">
+                        <h1 class="h4 fw-bold mb-3">Plan a New Trip</h1>
+                        <div t-if="error" class="alert alert-danger py-2" role="alert" t-out="error"/>
+                        <form action="/trips/new" method="post" enctype="multipart/form-data">
+                            <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                            <div class="row g-3">
+                                <div class="col-12">
+                                    <label class="form-label fw-semibold" for="gt_name">Trip Name</label>
+                                    <input id="gt_name" name="name" type="text" class="form-control" maxlength="120" required="required" placeholder="e.g. Japan Autumn 2027" t-att-value="form.get('name', '')"/>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label fw-semibold" for="gt_start">Start Date</label>
+                                    <input id="gt_start" name="date_start" type="date" class="form-control" required="required" t-att-value="form.get('date_start', '')"/>
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label fw-semibold" for="gt_end">End Date</label>
+                                    <input id="gt_end" name="date_end" type="date" class="form-control" required="required" t-att-value="form.get('date_end', '')"/>
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label fw-semibold" for="gt_currency">Currency</label>
+                                    <select id="gt_currency" name="currency_id" class="form-select">
+                                        <t t-foreach="currencies" t-as="cur">
+                                            <option t-att-value="cur.id" t-att-selected="'selected' if str(cur.id) == str(form.get('currency_id', default_currency_id)) else None">
+                                                <t t-out="cur.name"/> (<t t-out="cur.symbol"/>)
+                                            </option>
+                                        </t>
+                                    </select>
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label fw-semibold" for="gt_budget">Budget Limit</label>
+                                    <input id="gt_budget" name="budget_limit" type="number" step="0.01" min="0" class="form-control" placeholder="50000" t-att-value="form.get('budget_limit', '')"/>
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label fw-semibold" for="gt_style">Planning Style</label>
+                                    <select id="gt_style" name="planning_style" class="form-select">
+                                        <option value="relaxed">Relaxed</option>
+                                        <option value="balanced" selected="selected">Balanced</option>
+                                        <option value="packed">Action-Packed</option>
+                                    </select>
+                                </div>
+                                <div class="col-12">
+                                    <label class="form-label fw-semibold" for="gt_cover">Cover Photo (PNG/JPEG/WEBP, max 2 MB)</label>
+                                    <input id="gt_cover" name="cover_image" type="file" accept="image/png,image/jpeg,image/webp" class="form-control"/>
+                                </div>
+                                <div class="col-12">
+                                    <label class="form-label fw-semibold" for="gt_desc">Description</label>
+                                    <textarea id="gt_desc" name="description" rows="3" class="form-control" placeholder="Short overview or travel goals..."><t t-out="form.get('description', '')"/></textarea>
+                                </div>
+                                <div class="col-12 d-flex gap-2 pt-2">
+                                    <button type="submit" class="btn gt-btn-accent px-4">Create Trip</button>
+                                    <a href="/trips" class="btn btn-outline-secondary">Cancel</a>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <!-- Screen 5/6 base: Trip View & Add Stop -->
+    <template id="page_trip_detail" name="GT Trip Detail">
+        <t t-call="gt_travel.gt_layout">
+            <nav aria-label="breadcrumb" class="mb-3">
+                <ol class="breadcrumb small mb-0">
+                    <li class="breadcrumb-item"><a href="/trips">My Trips</a></li>
+                    <li class="breadcrumb-item active" aria-current="page" t-out="trip.name"/>
+                </ol>
+            </nav>
+
+            <div t-if="error" class="alert alert-danger py-2" role="alert" t-out="error"/>
+            <div t-if="notice" class="alert alert-success py-2" role="alert" t-out="notice"/>
+
+            <div class="gt-card p-4 mb-4">
+                <div class="row align-items-center g-3">
+                    <div class="col-md-8">
+                        <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+                            <h1 class="h4 fw-bold mb-0" t-out="trip.name"/>
+                            <span class="badge text-bg-light border text-capitalize" t-out="trip.state"/>
+                            <span t-if="trip.is_overbudget" class="gt-badge-sync gt-badge-overbudget">Overbudget</span>
+                        </div>
+                        <div class="small gt-muted mb-2">
+                            <t t-out="trip.date_start"/> to <t t-out="trip.date_end"/>
+                            <span> | </span><t t-out="trip.duration_days"/> days
+                            <span> | </span><t t-out="trip.stop_count"/> stops
+                            <span> | Style: </span><span class="text-capitalize" t-out="trip.planning_style"/>
+                        </div>
+                        <p t-if="trip.description" class="mb-0 small" t-out="trip.description"/>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="small gt-muted mb-1">
+                            Estimated Spend:
+                            <strong class="text-dark" t-out="'%s %.2f' % (trip.currency_id.symbol or trip.currency_id.name, trip.total_cost)"/>
+                            <span t-if="trip.budget_limit"> / <t t-out="'%s %.2f' % (trip.currency_id.symbol or trip.currency_id.name, trip.budget_limit)"/></span>
+                        </div>
+                        <div class="progress mb-1" style="height: 8px;">
+                            <div t-attf-class="progress-bar #{'bg-danger' if trip.is_overbudget else 'bg-success'}" role="progressbar" t-attf-style="width: #{budget_pct}%;"/>
+                        </div>
+                        <div class="small gt-muted">Avg/day: <t t-out="'%s %.2f' % (trip.currency_id.symbol or trip.currency_id.name, trip.cost_per_day)"/></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row g-4">
+                <div class="col-lg-7">
+                    <h2 class="h5 fw-bold mb-3">Itinerary Stops</h2>
+                    <t t-if="trip.stop_ids">
+                        <div class="d-flex flex-column gap-3">
+                            <div t-foreach="trip.stop_ids" t-as="stop" class="gt-card gt-stop-row p-3">
+                                <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                                    <div>
+                                        <h3 class="h6 fw-bold mb-0">
+                                            <t t-out="stop.city_id.name"/>
+                                            <span class="small fw-normal gt-muted">, <t t-out="stop.city_id.country_id.name"/></span>
+                                        </h3>
+                                        <div class="small gt-muted">
+                                            <t t-out="stop.date_start"/> to <t t-out="stop.date_end"/>
+                                            <t t-if="stop.city_id.weather_summary">
+                                                <span> | </span><t t-out="'%.1f' % stop.city_id.weather_temp_c"/>&#176;C (<t t-out="stop.city_id.weather_summary"/>)
+                                            </t>
+                                        </div>
+                                    </div>
+                                    <form t-attf-action="/trips/#{trip.id}/stops/#{stop.id}/delete" method="post" onsubmit="return confirm('Remove this stop and its expenses?');">
+                                        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">Remove</button>
+                                    </form>
+                                </div>
+                                <div class="d-flex flex-wrap gap-3 small">
+                                    <span>Stay: <strong t-out="'%s %.0f' % (trip.currency_id.symbol or trip.currency_id.name, stop.stay_cost)"/></span>
+                                    <span>Transport: <strong t-out="'%s %.0f' % (trip.currency_id.symbol or trip.currency_id.name, stop.transport_cost)"/></span>
+                                    <span>Meals: <strong t-out="'%s %.0f' % (trip.currency_id.symbol or trip.currency_id.name, stop.meal_budget)"/></span>
+                                </div>
+                                <div t-if="stop.notes" class="small gt-muted mt-2" t-out="stop.notes"/>
+                            </div>
+                        </div>
+                    </t>
+                    <t t-else="">
+                        <div class="gt-card p-4 text-center gt-muted">
+                            No stops added yet. Use the form on the right to add your first city stop.
+                        </div>
+                    </t>
+                </div>
+
+                <div class="col-lg-5">
+                    <div class="gt-card p-3">
+                        <h2 class="h6 fw-bold mb-3">Add City Stop</h2>
+                        <t t-if="cities">
+                            <form t-attf-action="/trips/#{trip.id}/stops/add" method="post">
+                                <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                <div class="mb-2">
+                                    <label class="form-label small fw-semibold mb-1" for="stop_city">City</label>
+                                    <select id="stop_city" name="city_id" class="form-select form-select-sm" required="required">
+                                        <t t-foreach="cities" t-as="city">
+                                            <option t-att-value="city.id" t-att-selected="'selected' if city.id == preselect_city else None">
+                                                <t t-out="city.name"/> (<t t-out="city.country_id.name"/>)
+                                            </option>
+                                        </t>
+                                    </select>
+                                </div>
+                                <div class="row g-2 mb-2">
+                                    <div class="col-6">
+                                        <label class="form-label small fw-semibold mb-1" for="stop_start">From</label>
+                                        <input id="stop_start" name="date_start" type="date" class="form-control form-control-sm" required="required" t-att-min="trip.date_start" t-att-max="trip.date_end" t-att-value="trip.date_start"/>
+                                    </div>
+                                    <div class="col-6">
+                                        <label class="form-label small fw-semibold mb-1" for="stop_end">To</label>
+                                        <input id="stop_end" name="date_end" type="date" class="form-control form-control-sm" required="required" t-att-min="trip.date_start" t-att-max="trip.date_end" t-att-value="trip.date_end"/>
+                                    </div>
+                                </div>
+                                <div class="row g-2 mb-2">
+                                    <div class="col-4">
+                                        <label class="form-label small fw-semibold mb-1" for="stay_cost">Stay</label>
+                                        <input id="stay_cost" name="stay_cost" type="number" step="0.01" min="0" value="0" class="form-control form-control-sm"/>
+                                    </div>
+                                    <div class="col-4">
+                                        <label class="form-label small fw-semibold mb-1" for="transport_cost">Transit</label>
+                                        <input id="transport_cost" name="transport_cost" type="number" step="0.01" min="0" value="0" class="form-control form-control-sm"/>
+                                    </div>
+                                    <div class="col-4">
+                                        <label class="form-label small fw-semibold mb-1" for="meal_budget">Meals</label>
+                                        <input id="meal_budget" name="meal_budget" type="number" step="0.01" min="0" value="0" class="form-control form-control-sm"/>
+                                    </div>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label small fw-semibold mb-1" for="stop_notes">Notes</label>
+                                    <input id="stop_notes" name="notes" type="text" maxlength="500" class="form-control form-control-sm" placeholder="Hotel area, train pass, etc."/>
+                                </div>
+                                <button type="submit" class="btn gt-btn-accent btn-sm w-100">Add Stop to Trip</button>
+                            </form>
+                        </t>
+                        <t t-else="">
+                            <p class="small gt-muted mb-2">No cities in your catalog yet. Go to Explore Cities to sync live cities first.</p>
+                            <a href="/explore/cities" class="btn btn-sm gt-btn-accent w-100">Explore &amp; Sync Cities</a>
+                        </t>
+                    </div>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <!-- Screen 7: City Search (live write-through cache) -->
+    <template id="page_explore_cities" name="GT Explore Cities">
+        <t t-call="gt_travel.gt_layout">
+            <div t-if="sync_msg" class="alert alert-info py-2" role="alert" t-out="sync_msg"/>
+
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                <div>
+                    <h1 class="h4 fw-bold mb-0">Explore Cities</h1>
+                    <div class="small gt-muted">
+                        Search queries check PostgreSQL first, then fetch live Nominatim + Open-Meteo data.
+                    </div>
+                </div>
+                <div class="d-flex align-items-center gap-2">
+                    <span t-attf-class="gt-badge-sync #{'gt-badge-live' if sync_status == 'live' else ('gt-badge-offline' if sync_status == 'offline_fallback' else 'gt-badge-cache')}" t-out="sync_status"/>
+                    <form action="/explore/cities/sync" method="post" class="d-inline">
+                        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                        <input type="hidden" name="next" value="cities"/>
+                        <button type="submit" class="btn btn-sm btn-outline-primary">Sync Starter Cities</button>
+                    </form>
+                </div>
+            </div>
+
+            <form action="/explore/cities" method="get" class="gt-card p-3 mb-4">
+                <div class="row g-2 align-items-end">
+                    <div class="col-md-6">
+                        <label class="form-label small fw-semibold mb-1" for="city_q">Search City</label>
+                        <input id="city_q" name="q" type="text" maxlength="80" class="form-control" placeholder="e.g. Osaka, Goa, Zurich..." t-att-value="query"/>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label small fw-semibold mb-1" for="city_country">Country Filter</label>
+                        <select id="city_country" name="country_id" class="form-select">
+                            <option value="">All Countries</option>
+                            <t t-foreach="countries" t-as="c">
+                                <option t-att-value="c.id" t-att-selected="'selected' if c.id == country_id else None" t-out="c.name"/>
+                            </t>
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <button type="submit" class="btn gt-btn-accent w-100">Search</button>
+                    </div>
+                </div>
+            </form>
+
+            <t t-if="cities">
+                <div class="row g-3">
+                    <div class="col-md-6 col-lg-4" t-foreach="cities" t-as="city">
+                        <div class="gt-card p-3 h-100 d-flex flex-column">
+                            <div class="d-flex justify-content-between align-items-start gap-2 mb-1">
+                                <div>
+                                    <h2 class="h6 fw-bold mb-0" t-out="city.name"/>
+                                    <div class="small gt-muted">
+                                        <t t-out="city.country_id.name"/>
+                                        <t t-if="city.region"> - <t t-out="city.region"/></t>
+                                    </div>
+                                </div>
+                                <span class="badge text-bg-light border small" t-if="city.weather_summary">
+                                    <t t-out="'%.1f' % city.weather_temp_c"/>&#176;C
+                                </span>
+                            </div>
+                            <div class="small gt-muted mb-2" t-if="city.weather_summary" t-out="city.weather_summary"/>
+                            <div class="small gt-muted mb-3">
+                                Source: <span t-out="city.source_api"/>
+                                <t t-if="city.last_synced_at">
+                                    <br/>Synced: <span t-out="city.last_synced_at"/>
+                                </t>
+                            </div>
+                            <div class="mt-auto">
+                                <t t-if="my_trips">
+                                    <div class="dropdown">
+                                        <button class="btn btn-sm gt-btn-accent dropdown-toggle w-100" type="button" data-bs-toggle="dropdown">Add to Trip</button>
+                                        <ul class="dropdown-menu w-100">
+                                            <li t-foreach="my_trips" t-as="t">
+                                                <a class="dropdown-item small" t-attf-href="/trips/#{t.id}?add_city=#{city.id}" t-out="t.name"/>
+                                            </li>
+                                        </ul>
+                                    </div>
+                                </t>
+                                <t t-else="">
+                                    <a href="/trips/new" class="btn btn-sm btn-outline-primary w-100">Create Trip First</a>
+                                </t>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </t>
+            <t t-else="">
+                <div class="gt-card p-5 text-center gt-muted">
+                    No matching cities yet. Try searching a city name above or click <strong>Sync Starter Cities</strong>.
+                </div>
+            </t>
+        </t>
+    </template>
+</odoo>
