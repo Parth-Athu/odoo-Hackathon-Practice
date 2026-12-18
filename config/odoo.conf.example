@@ -1,0 +1,7 @@
+[options]
+addons_path = /usr/lib/python3/dist-packages/odoo/addons,/mnt/extra-addons
+db_host = db
+db_user = odoo
+admin_passwd = CHANGE_ME
+proxy_mode = False
+list_db = True
