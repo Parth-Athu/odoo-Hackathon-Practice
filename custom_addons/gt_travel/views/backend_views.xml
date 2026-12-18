@@ -1,0 +1,216 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Cities -->
+    <record id="view_gt_city_list" model="ir.ui.view">
+        <field name="name">gt.city.list</field>
+        <field name="model">gt.city</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="country_id"/>
+                <field name="region"/>
+                <field name="cost_index"/>
+                <field name="popularity_score"/>
+                <field name="source_api"/>
+                <field name="last_synced_at"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_gt_city_form" model="ir.ui.view">
+        <field name="name">gt.city.form</field>
+        <field name="model">gt.city</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <field name="cover_image" widget="image" class="oe_avatar"/>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="country_id"/>
+                            <field name="region"/>
+                            <field name="currency_id"/>
+                        </group>
+                        <group>
+                            <field name="cost_index"/>
+                            <field name="popularity_score"/>
+                            <field name="latitude"/>
+                            <field name="longitude"/>
+                            <field name="source_api"/>
+                            <field name="external_id"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_gt_city" model="ir.actions.act_window">
+        <field name="name">Cities</field>
+        <field name="res_model">gt.city</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <!-- Activities -->
+    <record id="view_gt_activity_list" model="ir.ui.view">
+        <field name="name">gt.activity.list</field>
+        <field name="model">gt.activity</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="city_id"/>
+                <field name="category"/>
+                <field name="duration_hours"/>
+                <field name="base_cost"/>
+                <field name="currency_id"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_gt_activity" model="ir.actions.act_window">
+        <field name="name">Activities</field>
+        <field name="res_model">gt.activity</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <!-- FX Rates -->
+    <record id="view_gt_fx_rate_list" model="ir.ui.view">
+        <field name="name">gt.fx.rate.list</field>
+        <field name="model">gt.fx.rate</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="base_currency_id"/>
+                <field name="quote_currency_id"/>
+                <field name="rate"/>
+                <field name="rate_date"/>
+                <field name="provider"/>
+                <field name="fetched_at"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_gt_fx_rate" model="ir.actions.act_window">
+        <field name="name">FX Rates</field>
+        <field name="res_model">gt.fx.rate</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <!-- Trips -->
+    <record id="view_gt_trip_list" model="ir.ui.view">
+        <field name="name">gt.trip.list</field>
+        <field name="model">gt.trip</field>
+        <field name="arch" type="xml">
+            <list decoration-danger="is_overbudget">
+                <field name="name"/>
+                <field name="owner_id"/>
+                <field name="date_start"/>
+                <field name="date_end"/>
+                <field name="stop_count"/>
+                <field name="total_cost"/>
+                <field name="budget_limit"/>
+                <field name="currency_id"/>
+                <field name="state"/>
+                <field name="is_overbudget" column_invisible="True"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_gt_trip_form" model="ir.ui.view">
+        <field name="name">gt.trip.form</field>
+        <field name="model">gt.trip</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <field name="state" widget="statusbar" options="{'clickable': '1'}"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="owner_id"/>
+                            <field name="date_start"/>
+                            <field name="date_end"/>
+                            <field name="planning_style"/>
+                        </group>
+                        <group>
+                            <field name="currency_id"/>
+                            <field name="budget_limit"/>
+                            <field name="total_cost"/>
+                            <field name="cost_per_day"/>
+                            <field name="is_overbudget"/>
+                            <field name="is_public"/>
+                            <field name="share_token"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Stops">
+                            <field name="stop_ids">
+                                <list editable="bottom">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="city_id"/>
+                                    <field name="date_start"/>
+                                    <field name="date_end"/>
+                                    <field name="stay_cost"/>
+                                    <field name="transport_cost"/>
+                                    <field name="meal_budget"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Expenses">
+                            <field name="expense_ids">
+                                <list editable="bottom">
+                                    <field name="expense_date"/>
+                                    <field name="category"/>
+                                    <field name="label"/>
+                                    <field name="amount"/>
+                                    <field name="currency_id"/>
+                                    <field name="amount_trip_currency"/>
+                                    <field name="is_estimated"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Description">
+                            <field name="description"/>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_gt_trip_graph" model="ir.ui.view">
+        <field name="name">gt.trip.graph</field>
+        <field name="model">gt.trip</field>
+        <field name="arch" type="xml">
+            <graph string="Trips by Status" type="bar">
+                <field name="state"/>
+                <field name="total_cost" type="measure"/>
+            </graph>
+        </field>
+    </record>
+
+    <record id="view_gt_trip_pivot" model="ir.ui.view">
+        <field name="name">gt.trip.pivot</field>
+        <field name="model">gt.trip</field>
+        <field name="arch" type="xml">
+            <pivot string="Trip Budget Analysis">
+                <field name="state" type="row"/>
+                <field name="total_cost" type="measure"/>
+                <field name="budget_limit" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <record id="action_gt_trip" model="ir.actions.act_window">
+        <field name="name">Trips</field>
+        <field name="res_model">gt.trip</field>
+        <field name="view_mode">list,graph,pivot,form</field>
+    </record>
+
+    <!-- Menus (restricted to Admin group for Screen 13) -->
+    <menuitem id="menu_gt_root" name="Globe Trotter" sequence="10" groups="gt_travel.group_gt_admin"/>
+    <menuitem id="menu_gt_trips" name="Trips" parent="menu_gt_root" action="action_gt_trip" sequence="10"/>
+    <menuitem id="menu_gt_cities" name="Cities" parent="menu_gt_root" action="action_gt_city" sequence="20"/>
+    <menuitem id="menu_gt_activities" name="Activities" parent="menu_gt_root" action="action_gt_activity" sequence="30"/>
+    <menuitem id="menu_gt_fx_rates" name="FX Rates" parent="menu_gt_root" action="action_gt_fx_rate" sequence="40"/>
+</odoo>

@@ -1,0 +1,15 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_gt_city_user,gt.city.user,model_gt_city,gt_travel.group_gt_user,1,0,0,0
+access_gt_city_admin,gt.city.admin,model_gt_city,gt_travel.group_gt_admin,1,1,1,1
+access_gt_activity_user,gt.activity.user,model_gt_activity,gt_travel.group_gt_user,1,1,1,0
+access_gt_activity_admin,gt.activity.admin,model_gt_activity,gt_travel.group_gt_admin,1,1,1,1
+access_gt_fx_rate_user,gt.fx.rate.user,model_gt_fx_rate,gt_travel.group_gt_user,1,0,0,0
+access_gt_fx_rate_admin,gt.fx.rate.admin,model_gt_fx_rate,gt_travel.group_gt_admin,1,1,1,1
+access_gt_trip_user,gt.trip.user,model_gt_trip,gt_travel.group_gt_user,1,1,1,1
+access_gt_trip_admin,gt.trip.admin,model_gt_trip,gt_travel.group_gt_admin,1,1,1,1
+access_gt_stop_user,gt.stop.user,model_gt_stop,gt_travel.group_gt_user,1,1,1,1
+access_gt_stop_admin,gt.stop.admin,model_gt_stop,gt_travel.group_gt_admin,1,1,1,1
+access_gt_item_user,gt.itinerary.item.user,model_gt_itinerary_item,gt_travel.group_gt_user,1,1,1,1
+access_gt_item_admin,gt.itinerary.item.admin,model_gt_itinerary_item,gt_travel.group_gt_admin,1,1,1,1
+access_gt_expense_user,gt.expense.user,model_gt_expense,gt_travel.group_gt_user,1,1,1,1
+access_gt_expense_admin,gt.expense.admin,model_gt_expense,gt_travel.group_gt_admin,1,1,1,1
