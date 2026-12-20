@@ -20,3 +20,7 @@ access_gt_item_portal,gt.itinerary.item.portal,model_gt_itinerary_item,base.grou
 access_gt_expense_user,gt.expense.user,model_gt_expense,gt_travel.group_gt_user,1,1,1,1
 access_gt_expense_admin,gt.expense.admin,model_gt_expense,gt_travel.group_gt_admin,1,1,1,1
 access_gt_expense_portal,gt.expense.portal,model_gt_expense,base.group_portal,1,1,1,1
+access_gt_user_pw_wizard_admin,gt.user.password.wizard.admin,model_gt_user_password_wizard,gt_travel.group_gt_admin,1,1,1,1
+access_gt_community_post_user,gt.community.post.user,model_gt_community_post,gt_travel.group_gt_user,1,1,1,0
+access_gt_community_post_admin,gt.community.post.admin,model_gt_community_post,gt_travel.group_gt_admin,1,1,1,1
+access_gt_community_post_portal,gt.community.post.portal,model_gt_community_post,base.group_portal,1,1,1,0

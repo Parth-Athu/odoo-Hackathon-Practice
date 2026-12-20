@@ -1,109 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-    <!-- Extend Navbar: add Activities + Profile links -->
-    <template id="gt_layout_ext" inherit_id="gt_travel.gt_layout" name="GT Layout Extended">
-        <xpath expr="//a[@href='/explore/cities']/parent::li" position="after">
-            <li class="nav-item">
-                <a t-attf-class="nav-link #{'active' if nav_active == 'activities' else ''}" href="/explore/activities">Activities</a>
-            </li>
-        </xpath>
-        <xpath expr="//a[@href='/web/session/logout?redirect=/web/login']" position="before">
-            <a href="/my/profile" t-attf-class="btn btn-sm #{'gt-btn-accent' if nav_active == 'profile' else 'btn-outline-light'}">Profile</a>
-        </xpath>
-    </template>
+    <!-- Editorial shell already includes Activities, Profile, Sync, and Logout -->
 
-    <!-- Extend Trip Detail: contextual tabs, Public Share bar, drag handles, and Activity scheduling -->
-    <template id="page_trip_detail_ext" inherit_id="gt_travel.page_trip_detail" name="GT Trip Detail Extended">
-        <xpath expr="//div[contains(@class, 'gt-card') and contains(@class, 'p-4') and contains(@class, 'mb-4')]" position="after">
-            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4 pb-2 border-bottom">
-                <div class="d-flex flex-wrap gap-2">
-                    <a t-attf-href="/trips/#{trip.id}" class="btn btn-sm gt-btn-accent">Overview &amp; Builder</a>
-                    <a t-attf-href="/trips/#{trip.id}/budget" class="btn btn-sm btn-outline-secondary">Budget &amp; Charts</a>
-                    <a t-attf-href="/trips/#{trip.id}/calendar" class="btn btn-sm btn-outline-secondary">Calendar</a>
-                </div>
-                <div class="d-flex flex-wrap align-items-center gap-2">
-                    <span id="gt-reorder-status" class="small text-success fw-semibold"/>
-                    <form t-attf-action="/trips/#{trip.id}/share/toggle" method="post" class="d-inline">
-                        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
-                        <button type="submit" t-attf-class="btn btn-sm #{'btn-success' if trip.is_public else 'btn-outline-primary'}">
-                            <t t-if="trip.is_public">Public: ON</t>
-                            <t t-else="">Share Publicly</t>
-                        </button>
-                    </form>
-                    <t t-if="trip.is_public">
-                        <input type="hidden" id="gt-share-url-val" t-att-value="request.httprequest.host_url.rstrip('/') + '/trips/shared/' + trip.share_token"/>
-                        <button type="button" class="btn btn-sm btn-outline-secondary" data-copy-target="gt-share-url-val">Copy Link</button>
-                        <a t-attf-href="/trips/shared/#{trip.share_token}" target="_blank" class="btn btn-sm btn-outline-dark">Preview</a>
-                    </t>
-                </div>
-            </div>
-        </xpath>
-
-        <xpath expr="//div[contains(@class, 'd-flex') and contains(@class, 'flex-column') and contains(@class, 'gap-3')]" position="attributes">
-            <attribute name="id">gt-stop-list</attribute>
-            <attribute name="t-att-data-trip-id">trip.id</attribute>
-        </xpath>
-
-        <xpath expr="//div[contains(@class, 'gt-stop-row')]" position="attributes">
-            <attribute name="draggable">true</attribute>
-            <attribute name="t-att-data-stop-id">stop.id</attribute>
-        </xpath>
-
-        <xpath expr="//div[contains(@class, 'gt-stop-row')]/div[1]/div[1]" position="before">
-            <div class="d-flex flex-column gap-1 me-1" title="Drag or click to reorder">
-                <button type="button" class="btn btn-sm btn-light border py-0 px-1 gt-move-btn" data-dir="up">&#9650;</button>
-                <button type="button" class="btn btn-sm btn-light border py-0 px-1 gt-move-btn" data-dir="down">&#9660;</button>
-            </div>
-        </xpath>
-
-        <xpath expr="//div[contains(@class, 'gt-stop-row')]" position="inside">
-            <t t-set="city_acts" t-value="request.env['gt.activity'].sudo().search([('city_id', '=', stop.city_id.id)], order='name')"/>
-            <div class="mt-3 pt-2 border-top">
-                <div class="d-flex justify-content-between align-items-center mb-2">
-                    <span class="small fw-semibold gt-muted">Scheduled Activities (<t t-out="len(stop.item_ids)"/>)</span>
-                    <a t-attf-href="/explore/activities?city_id=#{stop.city_id.id}" class="small text-decoration-none">+ Browse / Create</a>
-                </div>
-                <div t-if="stop.item_ids" class="d-flex flex-column gap-1 mb-2">
-                    <div t-foreach="stop.item_ids" t-as="item" class="d-flex justify-content-between align-items-center bg-light rounded px-2 py-1 small">
-                        <div>
-                            <strong t-out="item.activity_id.name"/>
-                            <span class="gt-muted">
-                                | <t t-out="item.scheduled_date"/>
-                                (<t t-out="'%.1f' % item.start_time"/>h, <t t-out="'%.1f' % item.duration_hours"/>h)
-                                | <t t-out="'%s %.0f' % (trip.currency_id.symbol or trip.currency_id.name, item.cost)"/>
-                            </span>
-                        </div>
-                        <form t-attf-action="/trips/#{trip.id}/items/#{item.id}/delete" method="post" class="d-inline">
-                            <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
-                            <button type="submit" class="btn btn-link btn-sm text-danger p-0 text-decoration-none">Remove</button>
-                        </form>
-                    </div>
-                </div>
-                <t t-if="city_acts">
-                    <form t-attf-action="/trips/#{trip.id}/items/add" method="post" class="row g-1 align-items-center">
-                        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
-                        <input type="hidden" name="stop_id" t-att-value="stop.id"/>
-                        <div class="col-sm-4">
-                            <select name="activity_id" class="form-select form-select-sm" required="required">
-                                <t t-foreach="city_acts" t-as="ca">
-                                    <option t-att-value="ca.id" t-out="ca.name"/>
-                                </t>
-                            </select>
-                        </div>
-                        <div class="col-6 col-sm-3">
-                            <input name="scheduled_date" type="date" class="form-control form-control-sm" required="required" t-att-min="stop.date_start" t-att-max="stop.date_end" t-att-value="stop.date_start"/>
-                        </div>
-                        <div class="col-3 col-sm-2">
-                            <input name="cost" type="number" min="0" step="0.01" placeholder="Cost" class="form-control form-control-sm"/>
-                        </div>
-                        <div class="col-3 col-sm-3">
-                            <button type="submit" class="btn btn-sm btn-outline-primary w-100">Schedule</button>
-                        </div>
-                    </form>
-                </t>
-            </div>
-        </xpath>
-    </template>
+    <!-- Legacy page_trip_detail_ext replaced directly by Screen 5 in website_templates.xml -->
 
     <!-- Screen 8: Explore Activities -->
     <template id="page_explore_activities" name="GT Explore Activities">
@@ -111,8 +10,12 @@
             <div t-if="error" class="alert alert-danger py-2" role="alert" t-out="error"/>
             <div t-if="notice" class="alert alert-success py-2" role="alert" t-out="notice"/>
 
-            <h1 class="h4 fw-bold mb-1">Explore Activities</h1>
-            <p class="small gt-muted mb-3">Filter by category, city, cost, or duration???or add custom activities stored in PostgreSQL.</p>
+            <div class="gt-section-head mb-4">
+                <div>
+                    <h1 class="gt-section-title" style="font-size: 2.2rem;">Explore activities</h1>
+                    <p class="small gt-muted mb-0 mt-1">Filter by category, city, cost, or duration — or add custom activities stored in PostgreSQL.</p>
+                </div>
+            </div>
 
             <form action="/explore/activities" method="get" class="gt-card p-3 mb-4">
                 <div class="row g-2 align-items-end">
@@ -157,16 +60,66 @@
                     <t t-if="activities">
                         <div class="row g-3">
                             <div class="col-md-6" t-foreach="activities" t-as="act">
-                                <div class="gt-card p-3 h-100">
-                                    <div class="d-flex justify-content-between align-items-start gap-2 mb-1">
-                                        <h2 class="h6 fw-bold mb-0" t-out="act.name"/>
-                                        <span class="badge text-bg-light border text-capitalize" t-out="act.category"/>
+                                <div class="gt-editorial-trip-card h-100">
+                                    <div class="gt-trip-img-wrap" style="aspect-ratio: 16 / 9;">
+                                        <img t-att-src="activity_images.get(act.id, '/gt_travel/static/src/img/hero_dolomites.jpg')"
+                                             onerror="this.onerror=null;this.src='/gt_travel/static/src/img/hero_dolomites.jpg';"
+                                             t-att-alt="act.name" loading="lazy"/>
                                     </div>
-                                    <div class="small gt-muted mb-2">
-                                        <t t-out="act.city_id.name"/> | <t t-out="'%.1f' % act.duration_hours"/> hrs |
-                                        <strong t-out="'%s %.0f' % (act.currency_id.symbol or act.currency_id.name, act.base_cost)"/>
+                                    <div class="gt-trip-body">
+                                        <div class="d-flex justify-content-between align-items-start gap-2 mb-1">
+                                            <h2 class="gt-trip-title mb-0" t-out="act.name"/>
+                                            <span class="gt-badge-sync gt-badge-cache text-capitalize" t-out="act.category"/>
+                                        </div>
+                                        <div class="small gt-muted mb-2">
+                                            <t t-out="act.city_id.name"/> · <t t-out="'%.1f' % act.duration_hours"/> hrs ·
+                                            <strong class="text-dark" t-out="'%s %.0f' % (act.currency_id.symbol or act.currency_id.name, act.base_cost)"/>
+                                        </div>
+                                        <p t-if="act.description" class="small mb-3 gt-muted" t-out="act.description"/>
+
+                                        <t t-set="scheduled_refs" t-value="user_items_by_activity.get(act.id, [])"/>
+                                        <div t-if="scheduled_refs" class="d-flex flex-column gap-1 mb-2">
+                                            <div t-foreach="scheduled_refs" t-as="sref" class="d-flex justify-content-between align-items-center gap-2 rounded px-2 py-1" style="background-color: #F5EAE4; font-size: 0.72rem;">
+                                                <span class="text-truncate">
+                                                    <i class="fa fa-check-circle me-1" style="color: #4B6A58;"/>
+                                                    In <strong t-out="sref.trip_id.name"/> (<t t-out="sref.stop_id.city_id.name"/>)
+                                                </span>
+                                                <form t-attf-action="/explore/activities/#{act.id}/remove-from-trip/#{sref.id}" method="post" class="m-0" onsubmit="return confirm('Remove this activity from your trip?');">
+                                                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                                    <button type="submit" class="btn btn-link btn-sm text-danger p-0 text-decoration-none" style="font-size: 0.7rem;">Remove</button>
+                                                </form>
+                                            </div>
+                                        </div>
+
+                                        <div class="mt-auto pt-2 border-top d-flex flex-wrap gap-2 align-items-center" style="border-color: #EFE8E0 !important;">
+                                            <t t-if="my_stops">
+                                                <div class="dropdown flex-grow-1">
+                                                    <button class="btn btn-sm gt-btn-accent dropdown-toggle w-100" type="button" data-bs-toggle="dropdown">
+                                                        + Add to Trip Stop
+                                                    </button>
+                                                    <ul class="dropdown-menu gt-user-menu w-100" style="max-height: 240px; overflow-y: auto;">
+                                                        <li t-foreach="my_stops" t-as="ms">
+                                                            <form t-attf-action="/explore/activities/#{act.id}/add" method="post" class="m-0">
+                                                                <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                                                <input type="hidden" name="stop_id" t-att-value="ms.id"/>
+                                                                <input type="hidden" name="scheduled_date" t-att-value="ms.date_start"/>
+                                                                <button type="submit" class="dropdown-item border-0 bg-transparent w-100 text-start small">
+                                                                    <strong t-out="ms.trip_id.name"/> · <span class="gt-muted" t-out="ms.city_id.name"/>
+                                                                </button>
+                                                            </form>
+                                                        </li>
+                                                    </ul>
+                                                </div>
+                                            </t>
+                                            <t t-else="">
+                                                <a href="/trips/new" class="btn btn-sm btn-outline-primary flex-grow-1">Create Trip First</a>
+                                            </t>
+                                            <form t-if="act.is_custom or is_admin" t-attf-action="/explore/activities/#{act.id}/delete" method="post" class="m-0" onsubmit="return confirm('Delete this custom activity?');">
+                                                <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                                <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                                            </form>
+                                        </div>
                                     </div>
-                                    <p t-if="act.description" class="small mb-0 gt-muted" t-out="act.description"/>
                                 </div>
                             </div>
                         </div>
@@ -241,38 +194,171 @@
         </t>
     </template>
 
-    <!-- Screen 9: Budget & Cost Breakdown (Chart.js local bundle) -->
-    <template id="page_trip_budget" name="GT Trip Budget">
+    <!-- Screen 9: Itinerary View Screen with Budget Section -->
+    <template id="page_trip_budget" name="GlobalTrotter Itinerary View &amp; Budget (Screen 9)">
         <t t-call="gt_travel.gt_layout">
             <script src="/web/static/lib/Chart/Chart.js"/>
             <nav aria-label="breadcrumb" class="mb-3">
                 <ol class="breadcrumb small mb-0">
                     <li class="breadcrumb-item"><a href="/trips">My Trips</a></li>
                     <li class="breadcrumb-item"><a t-attf-href="/trips/#{trip.id}" t-out="trip.name"/></li>
-                    <li class="breadcrumb-item active">Budget &amp; Charts</li>
+                    <li class="breadcrumb-item active">Itinerary View &amp; Budget</li>
                 </ol>
             </nav>
 
-            <div class="d-flex flex-wrap gap-2 mb-4 pb-2 border-bottom">
-                <a t-attf-href="/trips/#{trip.id}" class="btn btn-sm btn-outline-secondary">Overview &amp; Builder</a>
-                <a t-attf-href="/trips/#{trip.id}/budget" class="btn btn-sm gt-btn-accent">Budget &amp; Charts</a>
-                <a t-attf-href="/trips/#{trip.id}/calendar" class="btn btn-sm btn-outline-secondary">Calendar</a>
+            <!-- Sub-nav Tabs -->
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3 pb-2 border-bottom" style="border-color: #E6DED4 !important;">
+                <div class="d-flex flex-wrap gap-2">
+                    <a t-attf-href="/trips/#{trip.id}" class="btn btn-sm btn-outline-secondary">Itinerary Builder</a>
+                    <a t-attf-href="/trips/#{trip.id}/itinerary" t-attf-class="btn btn-sm #{'gt-btn-accent' if view_mode == 'itinerary' else 'btn-outline-secondary'}">List View</a>
+                    <a t-attf-href="/trips/#{trip.id}/budget#gt-budget-section" t-attf-class="btn btn-sm #{'gt-btn-accent' if view_mode == 'budget' else 'btn-outline-secondary'}">Budget &amp; Charts</a>
+                    <a t-attf-href="/trips/#{trip.id}/calendar" class="btn btn-sm btn-outline-secondary">Calendar</a>
+                </div>
             </div>
 
-            <div t-if="error" class="alert alert-danger py-2" t-out="error"/>
-            <div t-if="notice" class="alert alert-success py-2" t-out="notice"/>
-            <div t-if="trip.is_overbudget" class="alert alert-danger py-2">
+            <!-- Search + Group by / Filter / Sort by Toolbar -->
+            <div class="gt-toolbar" role="search">
+                <div class="gt-search-wrap">
+                    <input id="gt-flow-search" type="search" class="gt-search-input" placeholder="Search activities, stays, meals, or cities..." aria-label="Search itinerary items"/>
+                    <i class="fa fa-search gt-search-icon" aria-hidden="true"/>
+                </div>
+                <div class="gt-toolbar-controls">
+                    <label class="gt-filter-pill" for="gt-flow-group">
+                        <i class="fa fa-sitemap gt-pill-icon" aria-hidden="true"/>
+                        <span class="gt-muted">Group by:</span>
+                        <select id="gt-flow-group">
+                            <option value="day" selected="selected">Day</option>
+                            <option value="all">Show all days</option>
+                        </select>
+                    </label>
+                    <label class="gt-filter-pill" for="gt-flow-filter">
+                        <i class="fa fa-sliders gt-pill-icon" aria-hidden="true"/>
+                        <span class="gt-muted">Filter:</span>
+                        <select id="gt-flow-filter">
+                            <option value="all" selected="selected">All items</option>
+                            <option value="activity">Activities</option>
+                            <option value="stay">Stay</option>
+                            <option value="transport">Transport</option>
+                            <option value="meals">Meals</option>
+                            <option value="other">Other</option>
+                        </select>
+                    </label>
+                    <label class="gt-filter-pill" for="gt-flow-sort">
+                        <i class="fa fa-exchange gt-pill-icon" style="transform: rotate(90deg);" aria-hidden="true"/>
+                        <span class="gt-muted">Sort by:</span>
+                        <select id="gt-flow-sort">
+                            <option value="day" selected="selected">Schedule order</option>
+                            <option value="cost_desc">Highest expense</option>
+                            <option value="cost_asc">Lowest expense</option>
+                        </select>
+                    </label>
+                </div>
+            </div>
+
+            <div t-if="error" class="alert alert-danger py-2 small" t-out="error"/>
+            <div t-if="notice" class="alert alert-success py-2 small" t-out="notice"/>
+            <div t-if="trip.is_overbudget" class="alert alert-danger py-2 small">
                 <strong>Overbudget Alert:</strong> Estimated spend exceeds your target budget by
                 <span t-out="'%s %.2f' % (symbol, trip.total_cost - trip.budget_limit)"/>.
             </div>
-            <div t-if="overbudget_days" class="alert alert-warning py-2 small">
-                <strong>High-spend days (above <t t-out="'%s %.0f' % (symbol, daily_limit)"/>/day):</strong>
+            <div t-if="overbudget_days" t-attf-class="alert #{'alert-danger' if has_budget else 'alert-warning'} py-2 small">
+                <strong>
+                    <t t-if="has_budget">Overbudget days (above daily budget <t t-out="'%s %.0f' % (symbol, daily_limit)"/>/day):</t>
+                    <t t-else="">High-spend days (above daily avg <t t-out="'%s %.0f' % (symbol, daily_limit)"/>/day):</t>
+                </strong>
                 <t t-foreach="overbudget_days" t-as="od">
                     <span class="badge text-bg-danger ms-1"><t t-out="od['date']"/>: <t t-out="'%s %.0f' % (symbol, od['amount'])"/></span>
                 </t>
             </div>
 
+            <!-- Centered Wireframe Title -->
+            <div class="text-center my-4">
+                <div class="text-uppercase small fw-semibold gt-muted" style="letter-spacing: 0.12em; font-size: 0.7rem;">Day-by-Day Plan &amp; Costs</div>
+                <h1 class="gt-serif mb-1" style="font-size: 2.35rem;">Itinerary for <t t-out="trip.name"/></h1>
+                <p class="small gt-muted mb-0">
+                    <t t-out="trip.date_start"/> to <t t-out="trip.date_end"/> ·
+                    <t t-out="trip.duration_days"/> days ·
+                    Total <strong class="text-dark" t-out="'%s %.0f' % (symbol, trip.total_cost)"/>
+                    <span t-if="trip.budget_limit"> / <t t-out="'%s %.0f' % (symbol, trip.budget_limit)"/></span>
+                </p>
+            </div>
+
+            <!-- Distinct City Section Headers (Screen 6 Clarity) -->
+            <section t-if="city_sections" class="mb-4">
+                <div class="d-flex flex-wrap gap-2 align-items-center mb-2">
+                    <span class="small fw-semibold gt-muted text-uppercase" style="letter-spacing: 0.08em; font-size: 0.68rem;">Stops by city:</span>
+                    <span t-foreach="city_sections" t-as="cs" class="gt-region-chip" style="cursor: default;">
+                        <strong style="color: #7C361E;"><t t-out="cs['num']"/>. <t t-out="cs['city']"/></strong>
+                        <span class="gt-muted">· <t t-out="cs['date_label']"/> (<t t-out="'%s %.0f' % (symbol, cs['section_total'])"/>)</span>
+                    </span>
+                </div>
+            </section>
+
+            <!-- Wireframe Column Headers: Physical Activity | Expense -->
+            <div class="gt-flow-col-heads">
+                <div>Physical Activity</div>
+                <div>Expense</div>
+            </div>
+
+            <!-- Day-by-Day Connected Flow -->
+            <t t-if="day_groups">
+                <t t-foreach="day_groups" t-as="dg">
+                    <div class="gt-flow-day-block" data-gt-day-block="1">
+                        <div class="gt-flow-day-header">
+                            <div class="d-flex align-items-center gap-2">
+                                <span class="gt-day-pill">Day <t t-out="dg['day_num']"/></span>
+                                <span class="small fw-medium gt-muted" t-out="dg['date_label']"/>
+                                <span t-if="dg['over_limit']" class="gt-badge-sync gt-badge-overbudget" t-out="dg['limit_label']"/>
+                            </div>
+                            <span class="small gt-muted">
+                                Day total: <strong style="color: #7C361E;" t-out="'%s %.0f' % (symbol, dg['day_total'])"/>
+                            </span>
+                        </div>
+
+                        <div t-if="dg['rows']" class="gt-flow-list">
+                            <t t-foreach="dg['rows']" t-as="row">
+                                <div class="gt-flow-row"
+                                     data-gt-flow-item="1"
+                                     t-att-data-kind="row['kind']"
+                                     t-att-data-cost="row['amount']"
+                                     t-att-data-search="row['title'] + ' ' + row['subtitle'] + ' ' + row['city'] + ' ' + row['kind']">
+                                    <div class="gt-flow-activity-box" t-att-data-kind="row['kind']">
+                                        <div>
+                                            <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+                                                <span class="gt-badge-sync gt-badge-cache text-capitalize" t-out="row['category_label']"/>
+                                                <span t-if="row['city']" class="small fw-semibold gt-muted" t-out="row['city']"/>
+                                            </div>
+                                            <div class="fw-semibold text-dark" t-out="row['title']"/>
+                                            <div class="small gt-muted" t-out="row['subtitle']"/>
+                                        </div>
+                                    </div>
+                                    <div class="gt-flow-expense-box">
+                                        <div class="gt-exp-amount" t-out="'%s %.0f' % (symbol, row['amount'])"/>
+                                        <div class="gt-exp-kind" t-out="row['category_label']"/>
+                                    </div>
+                                </div>
+                                <div t-if="not row_last" class="gt-flow-arrow-row" aria-hidden="true">
+                                    <div class="gt-flow-arrow">
+                                        <i class="fa fa-long-arrow-down"/>
+                                    </div>
+                                    <div/>
+                                </div>
+                            </t>
+                        </div>
+                        <div t-else="" class="gt-overview-empty">
+                            <span>Free exploration / travel day — log an expense below if needed.</span>
+                        </div>
+                    </div>
+                </t>
+            </t>
+
             <div id="gt-budget-chart-data" t-att-data-chart-json="chart_payload_json" class="d-none"/>
+
+            <!-- Budget Summary KPIs & Visual Breakdown -->
+            <div id="gt-budget-section" class="gt-section-head mt-5">
+                <h2 class="gt-section-title">Budget breakdown &amp; ledger</h2>
+                <span class="gt-section-meta">Live totals from your itinerary</span>
+            </div>
 
             <div class="row g-3 mb-4">
                 <div class="col-6 col-lg-3">
@@ -304,16 +390,16 @@
             <div class="row g-4 mb-4">
                 <div class="col-md-5">
                     <div class="gt-card p-3 h-100">
-                        <h2 class="h6 fw-bold mb-3">By Category</h2>
-                        <div style="height: 260px; position: relative;">
+                        <h3 class="gt-serif h5 mb-3">By Category</h3>
+                        <div style="height: 250px; position: relative;">
                             <canvas id="gt-cat-chart"/>
                         </div>
                     </div>
                 </div>
                 <div class="col-md-7">
                     <div class="gt-card p-3 h-100">
-                        <h2 class="h6 fw-bold mb-3">Daily Spend</h2>
-                        <div style="height: 260px; position: relative;">
+                        <h3 class="gt-serif h5 mb-3">Daily Spend</h3>
+                        <div style="height: 250px; position: relative;">
                             <canvas id="gt-daily-chart"/>
                         </div>
                     </div>
@@ -323,7 +409,7 @@
             <div class="row g-4">
                 <div class="col-lg-8">
                     <div class="gt-card p-3">
-                        <h2 class="h6 fw-bold mb-3">Expense Ledger</h2>
+                        <h3 class="gt-serif h5 mb-3">Expense Ledger</h3>
                         <t t-if="trip.expense_ids">
                             <div class="table-responsive">
                                 <table class="table table-sm align-middle mb-0">
@@ -338,7 +424,7 @@
                                     <tbody>
                                         <tr t-foreach="trip.expense_ids" t-as="exp">
                                             <td class="small" t-out="exp.expense_date"/>
-                                            <td><span class="badge text-bg-light border text-capitalize" t-out="exp.category"/></td>
+                                            <td><span class="gt-badge-sync gt-badge-cache text-capitalize" t-out="exp.category"/></td>
                                             <td class="small" t-out="exp.label"/>
                                             <td class="text-end small fw-semibold" t-out="'%s %.2f' % (symbol, exp.amount_trip_currency)"/>
                                         </tr>
@@ -353,7 +439,7 @@
                 </div>
                 <div class="col-lg-4">
                     <div class="gt-card p-3">
-                        <h2 class="h6 fw-bold mb-3">Log Extra Expense</h2>
+                        <h3 class="gt-serif h5 mb-3">Log Extra Expense</h3>
                         <form t-attf-action="/trips/#{trip.id}/expenses/add" method="post">
                             <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
                             <div class="mb-2">
@@ -386,6 +472,201 @@
         </t>
     </template>
 
+    <!-- Screen 10: Community Tab Screen -->
+    <template id="page_community" name="GlobalTrotter Community Tab (Screen 10)">
+        <t t-call="gt_travel.gt_layout">
+            <div t-if="error" class="alert alert-danger py-2 small" role="alert" t-out="error"/>
+            <div t-if="notice" class="alert alert-success py-2 small" role="alert" t-out="notice"/>
+
+            <!-- Search Bar + Group by / Filter / Sort by Toolbar -->
+            <div class="gt-toolbar mt-1" role="search">
+                <div class="gt-search-wrap">
+                    <input id="gt-comm-search" type="search" class="gt-search-input" placeholder="Search community stories, destinations, tips, or budgets..." aria-label="Search community"/>
+                    <i class="fa fa-search gt-search-icon" aria-hidden="true"/>
+                </div>
+                <div class="gt-toolbar-controls">
+                    <label class="gt-filter-pill" for="gt-comm-group">
+                        <i class="fa fa-sitemap gt-pill-icon" aria-hidden="true"/>
+                        <span class="gt-muted">Group by:</span>
+                        <select id="gt-comm-group">
+                            <option value="none" selected="selected">All posts</option>
+                            <option value="scope">India / World</option>
+                            <option value="type">Category</option>
+                            <option value="dest">Destination</option>
+                        </select>
+                    </label>
+                    <label class="gt-filter-pill" for="gt-comm-filter">
+                        <i class="fa fa-sliders gt-pill-icon" aria-hidden="true"/>
+                        <span class="gt-muted">Filter:</span>
+                        <select id="gt-comm-filter">
+                            <option value="all" selected="selected">All experiences</option>
+                            <option value="india">India</option>
+                            <option value="world">World</option>
+                            <option value="trip">Trip Reviews</option>
+                            <option value="activity">Activity Tips</option>
+                            <option value="budget">Budget Notes</option>
+                            <option value="route">Route Guides</option>
+                        </select>
+                    </label>
+                    <label class="gt-filter-pill" for="gt-comm-sort">
+                        <i class="fa fa-exchange gt-pill-icon" style="transform: rotate(90deg);" aria-hidden="true"/>
+                        <span class="gt-muted">Sort by:</span>
+                        <select id="gt-comm-sort">
+                            <option value="recent" selected="selected">Recent</option>
+                            <option value="helpful">Most helpful</option>
+                            <option value="rating">Highest rated</option>
+                            <option value="name">Destination A–Z</option>
+                        </select>
+                    </label>
+                </div>
+            </div>
+
+            <!-- Centered Heading + Share Experience Action -->
+            <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-4 pb-2 border-bottom" style="border-color: #E6DED4 !important;">
+                <div>
+                    <h1 class="gt-serif mb-0" style="font-size: 2.3rem;">Community tab</h1>
+                    <p class="small gt-muted mb-0">Share your experience from any India or World trip, activity, or budget route.</p>
+                </div>
+                <div class="d-flex align-items-center gap-3">
+                    <span id="gt-comm-count" class="small gt-muted"><t t-out="len(post_rows)"/> stories</span>
+                    <button type="button" class="btn gt-btn-accent btn-sm px-3" data-bs-toggle="collapse" data-bs-target="#gt-comm-composer" aria-expanded="false">
+                        + Share Experience
+                    </button>
+                </div>
+            </div>
+
+            <!-- Collapsible Share Experience Form -->
+            <div id="gt-comm-composer" class="collapse mb-4">
+                <form action="/community/new" method="post" class="gt-card p-4">
+                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                    <h2 class="gt-serif h4 mb-3">Share your travel experience</h2>
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold mb-1">Story Title</label>
+                            <input name="title" type="text" required="required" maxlength="140" class="form-control" placeholder="e.g. Sunrise kayaking at Cola Lagoon was unforgettable"/>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label small fw-semibold mb-1">Destination / Place</label>
+                            <input name="destination" type="text" required="required" maxlength="120" list="gt-place-list" class="form-control" placeholder="e.g. North &amp; South Goa"/>
+                            <datalist id="gt-place-list">
+                                <t t-foreach="all_places" t-as="pl">
+                                    <option t-att-value="pl['title']"/>
+                                </t>
+                            </datalist>
+                        </div>
+                        <div class="col-md-3 col-6">
+                            <label class="form-label small fw-semibold mb-1">Region</label>
+                            <select name="region_scope" class="form-select">
+                                <option value="india">India</option>
+                                <option value="world">World</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3 col-6">
+                            <label class="form-label small fw-semibold mb-1">Type</label>
+                            <select name="post_type" class="form-select">
+                                <option value="trip">Trip Review</option>
+                                <option value="activity">Activity Tip</option>
+                                <option value="budget">Budget Note</option>
+                                <option value="route">Route Guide</option>
+                            </select>
+                        </div>
+                        <div class="col-md-2 col-6">
+                            <label class="form-label small fw-semibold mb-1">Rating</label>
+                            <select name="rating" class="form-select">
+                                <option value="5" selected="selected">5 Stars</option>
+                                <option value="4">4 Stars</option>
+                                <option value="3">3 Stars</option>
+                                <option value="2">2 Stars</option>
+                                <option value="1">1 Star</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4 col-6">
+                            <label class="form-label small fw-semibold mb-1">Budget Note (optional)</label>
+                            <input name="budget_note" type="text" maxlength="80" class="form-control" placeholder="e.g. ₹34,000 for 5 days"/>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label small fw-semibold mb-1">Your Experience</label>
+                            <textarea name="body" rows="3" required="required" maxlength="2000" class="form-control" placeholder="What should fellow travelers know about timing, stays, food, or costs?"/>
+                        </div>
+                        <div class="col-md-6" t-if="my_trips">
+                            <label class="form-label small fw-semibold mb-1">Link One of Your Trips (optional)</label>
+                            <select name="trip_id" class="form-select">
+                                <option value="">None</option>
+                                <t t-foreach="my_trips" t-as="mt">
+                                    <option t-att-value="mt.id" t-out="mt.name"/>
+                                </t>
+                            </select>
+                        </div>
+                        <div class="col-12 d-flex justify-content-end gap-2">
+                            <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-toggle="collapse" data-bs-target="#gt-comm-composer">Cancel</button>
+                            <button type="submit" class="btn gt-btn-accent btn-sm px-4">Publish Story</button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Wireframe Stack: Circular Avatar + Wide Rounded Story Card -->
+            <div id="gt-community-stack" class="gt-community-stack">
+                <div t-foreach="post_rows" t-as="post"
+                     class="gt-community-row"
+                     data-gt-comm-row="1"
+                     t-att-data-order="post_index"
+                     t-att-data-scope="post['scope']"
+                     t-att-data-ptype="post['post_type']"
+                     t-att-data-type-label="post['type_label']"
+                     t-att-data-dest="post['destination']"
+                     t-att-data-rating="post['rating']"
+                     t-att-data-helpful="post['helpful_count']"
+                     t-att-data-search="post['title'] + ' ' + post['body'] + ' ' + post['destination'] + ' ' + post['author_name'] + ' ' + post['scope_label'] + ' ' + post['type_label']">
+                    <!-- Left Circular Avatar -->
+                    <div class="gt-community-avatar" t-attf-style="background-color: #{post['author_color']};">
+                        <t t-if="post['author_img']">
+                            <img t-att-src="post['author_img']" t-att-alt="post['author_name']"/>
+                        </t>
+                        <t t-else="">
+                            <span t-out="post['author_initial']"/>
+                        </t>
+                    </div>
+                    <!-- Right Wide Rounded Story Card -->
+                    <article class="gt-community-card">
+                        <div class="min-w-0">
+                            <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+                                <strong class="small text-dark" t-out="post['author_name']"/>
+                                <span class="small gt-muted" t-if="post['date_label']">· <t t-out="post['date_label']"/></span>
+                                <span class="gt-section-badge" t-out="post['scope_label']"/>
+                                <span class="gt-badge-sync gt-badge-cache" t-out="post['type_label']"/>
+                                <span class="gt-stars" t-att-title="str(post['rating']) + ' out of 5'">
+                                    <t t-out="'★' * post['rating'] + '☆' * (5 - post['rating'])"/>
+                                </span>
+                            </div>
+                            <h2 class="gt-serif h4 mb-1" t-out="post['title']"/>
+                            <div class="small fw-medium mb-2" style="color: #7C361E;">
+                                <i class="fa fa-map-marker me-1" aria-hidden="true"/><t t-out="post['destination']"/>
+                                <span t-if="post['budget_note']" class="gt-muted ms-2">· <t t-out="post['budget_note']"/></span>
+                            </div>
+                            <p class="small gt-muted mb-3" t-out="post['body']"/>
+                            <div class="d-flex flex-wrap align-items-center gap-2">
+                                <form t-attf-action="/community/#{post['id']}/like" method="post" class="d-inline">
+                                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                    <button type="submit" t-attf-class="gt-helpful-btn #{'is-liked' if post['liked'] else ''}">
+                                        <i class="fa fa-heart-o" aria-hidden="true"/>
+                                        <span>Helpful (<t t-out="post['helpful_count']"/>)</span>
+                                    </button>
+                                </form>
+                                <a t-if="post['slug']" t-attf-href="/destinations/#{post['slug']}" class="btn btn-sm btn-outline-primary py-1 px-3" style="font-size: 0.76rem;">
+                                    View itinerary
+                                </a>
+                            </div>
+                        </div>
+                        <div class="gt-comm-thumb">
+                            <img t-att-src="post['image']" t-att-alt="post['destination']" loading="lazy"/>
+                        </div>
+                    </article>
+                </div>
+            </div>
+        </t>
+    </template>
+
     <!-- Screen 10: Calendar & Day-Wise Timeline -->
     <template id="page_trip_calendar" name="GT Trip Calendar">
         <t t-call="gt_travel.gt_layout">
@@ -397,16 +678,16 @@
                 </ol>
             </nav>
 
-            <div class="d-flex flex-wrap gap-2 mb-4 pb-2 border-bottom">
-                <a t-attf-href="/trips/#{trip.id}" class="btn btn-sm btn-outline-secondary">Overview &amp; Builder</a>
-                <a t-attf-href="/trips/#{trip.id}/budget" class="btn btn-sm btn-outline-secondary">Budget &amp; Charts</a>
+            <div class="d-flex flex-wrap gap-2 mb-4 pb-2 border-bottom" style="border-color: #E6DED4 !important;">
+                <a t-attf-href="/trips/#{trip.id}" class="btn btn-sm btn-outline-secondary">Itinerary Builder</a>
+                <a t-attf-href="/trips/#{trip.id}/budget" class="btn btn-sm btn-outline-secondary">Itinerary &amp; Budget</a>
                 <a t-attf-href="/trips/#{trip.id}/calendar" class="btn btn-sm gt-btn-accent">Calendar</a>
             </div>
 
             <div class="gt-card p-3 mb-4">
                 <div class="d-flex justify-content-between align-items-center mb-3">
                     <a t-attf-href="/trips/#{trip.id}/calendar?month=#{prev_month}" class="btn btn-sm btn-outline-secondary">&#171; Prev</a>
-                    <h1 class="h5 fw-bold mb-0" t-out="month_label"/>
+                    <h1 class="gt-serif h3 mb-0" t-out="month_label"/>
                     <a t-attf-href="/trips/#{trip.id}/calendar?month=#{next_month}" class="btn btn-sm btn-outline-secondary">Next &#187;</a>
                 </div>
                 <div class="table-responsive">
@@ -429,23 +710,95 @@
                 </div>
             </div>
 
-            <h2 class="h5 fw-bold mb-3">Day-by-Day Timeline</h2>
-            <div class="row g-3">
-                <div class="col-md-6 col-lg-4" t-foreach="timeline_days" t-as="td">
-                    <div class="gt-card p-3 h-100">
-                        <div class="fw-bold small mb-2">
-                            <t t-out="td['weekday']"/>, <t t-out="td['date']"/>
+            <div t-if="error" class="alert alert-danger py-2 small" role="alert" t-out="error"/>
+            <div t-if="notice" class="alert alert-success py-2 small" role="alert" t-out="notice"/>
+
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                <h2 class="gt-serif h4 mb-0">Day-by-Day Expandable Timeline</h2>
+                <div class="d-flex align-items-center gap-2">
+                    <span id="gt-cal-reorder-status" class="small fw-semibold" style="color: #4B6A58;"/>
+                    <button type="button" id="gt-cal-expand-all" class="btn btn-sm btn-outline-secondary">Expand All</button>
+                    <button type="button" id="gt-cal-collapse-all" class="btn btn-sm btn-outline-secondary">Collapse All</button>
+                </div>
+            </div>
+            <div class="d-flex flex-column gap-3" t-att-data-cal-trip-id="trip.id" id="gt-cal-timeline">
+                <div t-foreach="timeline_days" t-as="td" class="gt-card overflow-hidden">
+                    <button type="button"
+                            class="w-100 border-0 bg-transparent p-3 d-flex flex-wrap justify-content-between align-items-center gap-2 text-start"
+                            data-bs-toggle="collapse"
+                            t-attf-data-bs-target="#gt-day-col-#{td_index}"
+                            t-att-aria-expanded="'true' if td_index == 0 else 'false'">
+                        <div class="d-flex flex-wrap align-items-center gap-2">
+                            <span class="gt-day-pill">Day <t t-out="td_index + 1"/></span>
+                            <span class="fw-semibold text-dark"><t t-out="td['weekday']"/>, <t t-out="td['date']"/></span>
+                            <span t-foreach="td['stops']" t-as="st" class="gt-badge-sync gt-badge-cache" t-out="st.city_id.name"/>
                         </div>
-                        <div t-if="td['stops']" class="mb-2">
-                            <span t-foreach="td['stops']" t-as="st" class="badge text-bg-dark me-1" t-out="st.city_id.name"/>
+                        <div class="small gt-muted d-flex align-items-center gap-2">
+                            <span><t t-out="len(td['items'])"/> activit<t t-if="len(td['items']) == 1">y</t><t t-else="">ies</t></span>
+                            <i class="fa fa-chevron-down" aria-hidden="true"/>
                         </div>
-                        <div t-if="td['items']" class="d-flex flex-column gap-1">
-                            <div t-foreach="td['items']" t-as="it" class="small bg-light rounded px-2 py-1">
-                                <strong t-out="it.activity_id.name"/>
-                                <span class="gt-muted"> (<t t-out="'%.1f' % it.duration_hours"/>h)</span>
-                            </div>
+                    </button>
+                    <div t-attf-id="gt-day-col-#{td_index}" t-attf-class="collapse gt-day-collapse border-top px-3 pb-3 pt-2 #{'show' if td_index == 0 else ''}" style="border-color: #EFE8E0 !important;">
+                        <div class="d-flex flex-column gap-2 gt-cal-item-list" style="min-height: 36px;" t-att-data-trip-id="trip.id" t-att-data-day-date="str(td['date'])">
+                            <t t-if="td['items']">
+                                <div t-foreach="td['items']" t-as="it"
+                                     class="rounded p-2 px-3"
+                                     style="background-color: #FAF7F2; border: 1px solid #ECE5DC;"
+                                     draggable="true"
+                                     t-att-data-item-id="it.id">
+                                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 small">
+                                        <div class="d-flex align-items-center gap-2">
+                                            <span class="gt-muted" title="Drag to reorder or move to another day" style="cursor: grab;">&#9776;</span>
+                                            <button type="button" class="btn btn-sm btn-light border py-0 px-1 gt-item-move-btn" data-dir="up" title="Move up">&#9650;</button>
+                                            <button type="button" class="btn btn-sm btn-light border py-0 px-1 gt-item-move-btn" data-dir="down" title="Move down">&#9660;</button>
+                                            <strong class="text-dark" t-out="it.activity_id.name"/>
+                                            <span class="gt-muted">
+                                                · <t t-out="'%.1f' % it.start_time"/>h (<t t-out="'%.1f' % it.duration_hours"/>h)
+                                                · <t t-out="'%s %.0f' % (trip.currency_id.symbol or trip.currency_id.name, it.cost)"/>
+                                            </span>
+                                        </div>
+                                        <div class="d-flex gap-2">
+                                            <button type="button" class="btn btn-link btn-sm p-0 text-decoration-none"
+                                                    data-bs-toggle="collapse"
+                                                    t-attf-data-bs-target="#gt-it-edit-#{it.id}">Edit</button>
+                                            <form t-attf-action="/trips/#{trip.id}/items/#{it.id}/delete" method="post" class="d-inline m-0">
+                                                <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                                <button type="submit" class="btn btn-link btn-sm text-danger p-0 text-decoration-none">Remove</button>
+                                            </form>
+                                        </div>
+                                    </div>
+                                    <div t-if="it.notes" class="small gt-muted mt-1 ps-4" t-out="it.notes"/>
+                                    <div t-attf-id="gt-it-edit-#{it.id}" class="collapse mt-2 pt-2 border-top" style="border-color: #E6DED4 !important;">
+                                        <form t-attf-action="/trips/#{trip.id}/items/#{it.id}/update" method="post" class="row g-2 align-items-end">
+                                            <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                            <div class="col-6 col-md-3">
+                                                <label class="form-label mb-0" style="font-size: 0.7rem;">Date</label>
+                                                <input name="scheduled_date" type="date" class="form-control form-control-sm" t-att-min="it.stop_id.date_start" t-att-max="it.stop_id.date_end" t-att-value="it.scheduled_date"/>
+                                            </div>
+                                            <div class="col-6 col-md-2">
+                                                <label class="form-label mb-0" style="font-size: 0.7rem;">Start (h)</label>
+                                                <input name="start_time" type="number" step="0.5" min="0" max="23.5" class="form-control form-control-sm" t-att-value="it.start_time"/>
+                                            </div>
+                                            <div class="col-6 col-md-2">
+                                                <label class="form-label mb-0" style="font-size: 0.7rem;">Hrs</label>
+                                                <input name="duration_hours" type="number" step="0.5" min="0.5" max="24" class="form-control form-control-sm" t-att-value="it.duration_hours"/>
+                                            </div>
+                                            <div class="col-6 col-md-3">
+                                                <label class="form-label mb-0" style="font-size: 0.7rem;">Cost</label>
+                                                <input name="cost" type="number" step="0.01" min="0" class="form-control form-control-sm" t-att-value="it.cost"/>
+                                            </div>
+                                            <div class="col-12 col-md-2">
+                                                <button type="submit" class="btn btn-sm gt-btn-accent w-100">Save</button>
+                                            </div>
+                                            <div class="col-12">
+                                                <input name="notes" type="text" maxlength="300" class="form-control form-control-sm" placeholder="Activity notes..." t-att-value="it.notes or ''"/>
+                                            </div>
+                                        </form>
+                                    </div>
+                                </div>
+                            </t>
+                            <div t-else="" class="small gt-muted py-1">Free / transit day — drag an activity here or add one from Itinerary Builder.</div>
                         </div>
-                        <div t-else="" class="small gt-muted">Free / transit day</div>
                     </div>
                 </div>
             </div>
@@ -458,37 +811,55 @@
             <t t-set="no_header" t-value="True"/>
             <t t-set="no_footer" t-value="True"/>
             <div id="wrap" class="gt-app d-flex flex-column">
-                <nav class="navbar navbar-dark gt-navbar">
-                    <div class="container">
-                        <span class="navbar-brand">Globe Trotter</span>
-                        <div class="d-flex gap-2">
-                            <a t-if="not is_logged_in" href="/web/login" class="btn btn-sm btn-outline-light">Sign In to Copy</a>
-                            <a t-else="" href="/trips/dashboard" class="btn btn-sm btn-outline-light">My Workspace</a>
-                        </div>
+                <header class="gt-topbar">
+                    <a href="/trips/dashboard" class="gt-topbar-brand">
+                        <span class="gt-brand-wordmark">GlobalTrotter</span>
+                        <span class="gt-brand-tagline">Shared Field Itinerary</span>
+                    </a>
+                    <div class="gt-topbar-actions">
+                        <a t-if="not is_logged_in" href="/web/login" class="btn btn-sm btn-outline-secondary">Sign In to Copy</a>
+                        <a t-else="" href="/trips/dashboard" class="btn btn-sm btn-outline-secondary">My Workspace</a>
                     </div>
-                </nav>
-                <main class="container py-4 flex-grow-1">
+                </header>
+                <main class="gt-main">
                     <div class="gt-hero mb-4">
                         <div class="row align-items-center g-3">
                             <div class="col-lg-8">
-                                <span class="badge bg-light text-dark mb-2">Shared Public Itinerary</span>
-                                <h1 class="h3 fw-bold mb-2" t-out="trip_name"/>
+                                <div class="gt-hero-eyebrow mb-1" style="font-size: 0.7rem; letter-spacing: 0.12em; text-transform: uppercase; opacity: 0.85;">Shared Public Itinerary</div>
+                                <h1 class="gt-serif display-6 fw-medium mb-2 text-white" t-out="trip_name"/>
                                 <div class="small text-white-75">
-                                    <t t-out="date_start"/> to <t t-out="date_end"/> |
-                                    <t t-out="duration_days"/> days |
-                                    <t t-out="stop_count"/> stops |
+                                    <t t-out="date_start"/> to <t t-out="date_end"/> ·
+                                    <t t-out="duration_days"/> days ·
+                                    <t t-out="stop_count"/> stops ·
                                     Est. <t t-out="'%s %.0f' % (symbol, total_cost)"/>
                                 </div>
                                 <p t-if="description" class="mb-0 mt-2 small text-white-75" t-out="description"/>
                             </div>
-                            <div class="col-lg-4 d-flex flex-wrap gap-2 justify-content-lg-end">
+                            <div class="col-lg-4 d-flex flex-wrap gap-2 justify-content-lg-end align-items-center">
                                 <input type="hidden" id="gt-public-url" t-att-value="share_url"/>
                                 <button type="button" class="btn btn-outline-light btn-sm" data-copy-target="gt-public-url">Copy URL</button>
-                                <form t-if="is_logged_in" t-attf-action="/trips/shared/#{token}/copy" method="post">
+                                <form t-if="is_logged_in" t-attf-action="/trips/shared/#{token}/copy" method="post" class="m-0">
                                     <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
                                     <button type="submit" class="btn gt-btn-accent btn-sm px-3">Copy Trip to My Account</button>
                                 </form>
                                 <a t-else="" href="/web/signup" class="btn gt-btn-accent btn-sm px-3">Sign Up to Clone</a>
+                                <div class="w-100 d-flex flex-wrap gap-2 justify-content-lg-end mt-1">
+                                    <a t-att-href="whatsapp_url" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-light" title="Share on WhatsApp">
+                                        <i class="fa fa-whatsapp me-1"/>WhatsApp
+                                    </a>
+                                    <a t-att-href="x_url" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-light" title="Share on X">
+                                        <i class="fa fa-share-square-o me-1"/>X
+                                    </a>
+                                    <a t-att-href="linkedin_url" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-light" title="Share on LinkedIn">
+                                        <i class="fa fa-linkedin me-1"/>LinkedIn
+                                    </a>
+                                    <a t-att-href="facebook_url" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-light" title="Share on Facebook">
+                                        <i class="fa fa-facebook me-1"/>Facebook
+                                    </a>
+                                    <a t-att-href="mailto_url" class="btn btn-sm btn-outline-light" title="Share by Email">
+                                        <i class="fa fa-envelope-o me-1"/>Email
+                                    </a>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -503,9 +874,9 @@
                                     <t t-out="st['date_start']"/> to <t t-out="st['date_end']"/>
                                 </div>
                                 <div t-if="st['items']" class="d-flex flex-column gap-1">
-                                    <div t-foreach="st['items']" t-as="it" class="small bg-light rounded px-2 py-1">
+                                    <div t-foreach="st['items']" t-as="it" class="small rounded px-2 py-1" style="background-color: #F7F2EC;">
                                         <strong t-out="it['name']"/>
-                                        <span class="gt-muted"> | <t t-out="it['date']"/> (<t t-out="'%.1f' % it['duration_hours']"/>h)</span>
+                                        <span class="gt-muted"> · <t t-out="it['date']"/> (<t t-out="'%.1f' % it['duration_hours']"/>h)</span>
                                     </div>
                                 </div>
                             </div>
@@ -516,60 +887,200 @@
         </t>
     </template>
 
-    <!-- Screen 12: User Profile & Settings -->
-    <template id="page_profile" name="GT User Profile">
+    <!-- Screen 7: User Profile Page (Circular Avatar + Editable Details + Preplanned Trips + Previous Trips) -->
+    <template id="page_profile" name="GlobalTrotter User Profile (Screen 7)">
         <t t-call="gt_travel.gt_layout">
-            <h1 class="h4 fw-bold mb-3">Profile &amp; Preferences</h1>
-            <div t-if="error" class="alert alert-danger py-2" t-out="error"/>
-            <div t-if="notice" class="alert alert-success py-2" t-out="notice"/>
+            <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-3">
+                <div>
+                    <h1 class="gt-serif mb-0" style="font-size: 2.3rem;">Profile &amp; journeys</h1>
+                </div>
+                <a href="/trips/new" class="btn gt-btn-accent btn-sm px-3">+ Plan a trip</a>
+            </div>
 
-            <div class="row g-4">
-                <div class="col-lg-7">
-                    <div class="gt-card p-4">
-                        <h2 class="h6 fw-bold mb-3">Account Settings</h2>
-                        <form action="/my/profile" method="post" enctype="multipart/form-data">
-                            <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
-                            <div class="row g-3">
-                                <div class="col-sm-6">
-                                    <label class="form-label small fw-semibold">Full Name</label>
-                                    <input name="name" type="text" required="required" maxlength="80" class="form-control" t-att-value="user_rec.name"/>
-                                </div>
-                                <div class="col-sm-6">
-                                    <label class="form-label small fw-semibold">Email</label>
-                                    <input name="email" type="email" required="required" maxlength="120" class="form-control" t-att-value="user_rec.email"/>
-                                </div>
-                                <div class="col-sm-6">
-                                    <label class="form-label small fw-semibold">Language</label>
-                                    <select name="lang" class="form-select">
-                                        <t t-foreach="langs" t-as="lg">
-                                            <option t-att-value="lg.code" t-att-selected="'selected' if lg.code == user_rec.lang else None" t-out="lg.name"/>
-                                        </t>
-                                    </select>
-                                </div>
-                                <div class="col-sm-6">
-                                    <label class="form-label small fw-semibold">Preferred Currency</label>
-                                    <select name="preferred_currency_id" class="form-select">
-                                        <option value="">Default</option>
-                                        <t t-foreach="currencies" t-as="cur">
-                                            <option t-att-value="cur.id" t-att-selected="'selected' if user_rec.preferred_currency_id.id == cur.id else None" t-out="cur.name"/>
-                                        </t>
-                                    </select>
-                                </div>
-                                <div class="col-12">
-                                    <label class="form-label small fw-semibold">Profile Photo (PNG/JPEG/WEBP, max 2 MB)</label>
-                                    <input name="avatar" type="file" accept="image/png,image/jpeg,image/webp" class="form-control"/>
-                                </div>
-                                <div class="col-12">
-                                    <button type="submit" class="btn gt-btn-accent px-4">Save Changes</button>
-                                </div>
+            <div t-if="error" class="alert alert-danger py-2 small" t-out="error"/>
+            <div t-if="notice" class="alert alert-success py-2 small" t-out="notice"/>
+
+            <!-- Wireframe Top Card: Circular Image of User + Details with Edit Option -->
+            <div class="gt-profile-hero">
+                <div class="gt-profile-avatar-lg">
+                    <t t-if="user_rec.image_1920">
+                        <img t-attf-src="/web/image/res.users/#{user_rec.id}/image_1920" t-att-alt="user_rec.name"/>
+                    </t>
+                    <t t-else="">
+                        <span t-out="(user_rec.name or 'T')[:1].upper()"/>
+                    </t>
+                </div>
+                <div class="flex-grow-1 min-w-0">
+                    <div class="d-flex flex-wrap justify-content-between align-items-start gap-2">
+                        <div>
+                            <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+                                <h2 class="gt-serif h2 mb-0" t-out="user_rec.name"/>
+                                <span class="gt-section-badge" t-out="role_label"/>
                             </div>
-                        </form>
+                            <div class="small gt-muted mb-1">
+                                <i class="fa fa-envelope-o me-1" aria-hidden="true"/><t t-out="user_rec.email or user_rec.login"/>
+                                <span t-if="user_rec.preferred_currency_id"> · Currency: <strong class="text-dark" t-out="user_rec.preferred_currency_id.name"/></span>
+                                <span t-if="user_rec.lang"> · Lang: <strong class="text-dark" t-out="user_rec.lang"/></span>
+                            </div>
+                            <p t-if="user_rec.gt_bio" class="small gt-muted mb-0" t-out="user_rec.gt_bio"/>
+                        </div>
+                        <button type="button" class="btn btn-outline-primary btn-sm px-3" data-bs-toggle="collapse" data-bs-target="#gt-profile-edit-collapse" aria-expanded="false">
+                            <i class="fa fa-pencil me-1" aria-hidden="true"/>Edit Details
+                        </button>
+                    </div>
+                    <div class="gt-profile-stats">
+                        <div>
+                            <div class="gt-stat-val" t-out="total_trips"/>
+                            <div class="gt-stat-lbl">Total Trips</div>
+                        </div>
+                        <div>
+                            <div class="gt-stat-val" t-out="len(preplanned_trips)"/>
+                            <div class="gt-stat-lbl">Preplanned</div>
+                        </div>
+                        <div>
+                            <div class="gt-stat-val" t-out="len(previous_trips)"/>
+                            <div class="gt-stat-lbl">Completed</div>
+                        </div>
+                        <div>
+                            <div class="gt-stat-val" t-out="total_stops"/>
+                            <div class="gt-stat-lbl">Total Sections</div>
+                        </div>
                     </div>
                 </div>
+            </div>
 
-                <div class="col-lg-5">
-                    <div class="gt-card p-4 mb-3">
-                        <h2 class="h6 fw-bold mb-3">Saved Cities</h2>
+            <!-- Collapsible Inline Edit Profile Form -->
+            <div id="gt-profile-edit-collapse" t-attf-class="collapse mb-4 #{'show' if error else ''}">
+                <div class="gt-card p-4">
+                    <h3 class="gt-serif h4 mb-3">Edit User Details</h3>
+                    <form action="/my/profile" method="post" enctype="multipart/form-data">
+                        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label small fw-semibold">Full Name</label>
+                                <input name="name" type="text" required="required" maxlength="80" class="form-control" t-att-value="user_rec.name"/>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-semibold">Email</label>
+                                <input name="email" type="email" required="required" maxlength="120" class="form-control" t-att-value="user_rec.email"/>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label small fw-semibold">Language</label>
+                                <select name="lang" class="form-select">
+                                    <t t-foreach="langs" t-as="lg">
+                                        <option t-att-value="lg.code" t-att-selected="'selected' if lg.code == user_rec.lang else None" t-out="lg.name"/>
+                                    </t>
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label small fw-semibold">Preferred Currency</label>
+                                <select name="preferred_currency_id" class="form-select">
+                                    <option value="">Default</option>
+                                    <t t-foreach="currencies" t-as="cur">
+                                        <option t-att-value="cur.id" t-att-selected="'selected' if user_rec.preferred_currency_id.id == cur.id else None" t-out="cur.name"/>
+                                    </t>
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label small fw-semibold">Profile Photo (max 2 MB)</label>
+                                <input name="avatar" type="file" accept="image/png,image/jpeg,image/webp" class="form-control"/>
+                            </div>
+                            <div class="col-12 d-flex justify-content-end gap-2">
+                                <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-toggle="collapse" data-bs-target="#gt-profile-edit-collapse">Cancel</button>
+                                <button type="submit" class="btn gt-btn-accent btn-sm px-4">Save Changes</button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Wireframe Middle Section: Preplanned Trips (3-column grid with View button) -->
+            <section class="mb-5">
+                <div class="gt-section-head">
+                    <h2 class="gt-section-title">Preplanned trips</h2>
+                    <span class="gt-section-meta">
+                        <t t-if="preplanned_trips"><t t-out="len(preplanned_trips)"/> planned</t>
+                        <t t-else="">Suggested India routes</t>
+                    </span>
+                </div>
+                <t t-if="preplanned_trips">
+                    <div class="gt-trips-grid">
+                        <div t-foreach="preplanned_trips" t-as="trip" class="gt-editorial-trip-card">
+                            <div class="gt-trip-img-wrap">
+                                <img t-att-src="trip_images.get(trip.id, '/gt_travel/static/src/img/hero_dolomites.jpg')" t-att-alt="trip.name" loading="lazy"/>
+                            </div>
+                            <div class="gt-trip-body">
+                                <div class="gt-trip-dates"><t t-out="trip.date_start"/> – <t t-out="trip.date_end"/></div>
+                                <h3 class="gt-trip-title" t-out="trip.name"/>
+                                <p class="gt-trip-meta mb-3"><t t-out="trip.duration_days"/> days · <t t-out="trip.stop_count"/> sections</p>
+                                <a t-attf-href="/trips/#{trip.id}" class="btn btn-sm gt-btn-accent mt-auto w-100">View</a>
+                            </div>
+                        </div>
+                    </div>
+                </t>
+                <t t-else="">
+                    <div class="gt-trips-grid">
+                        <div t-foreach="featured_preplanned" t-as="fp" class="gt-editorial-trip-card">
+                            <div class="gt-trip-img-wrap">
+                                <img t-att-src="fp['image']" t-att-alt="fp['title']" loading="lazy"/>
+                            </div>
+                            <div class="gt-trip-body">
+                                <div class="gt-trip-dates">INDIA · <t t-out="fp['default_days']"/> DAYS</div>
+                                <h3 class="gt-trip-title" t-out="fp['title']"/>
+                                <p class="gt-trip-meta mb-3" t-out="fp['tagline']"/>
+                                <a t-attf-href="/destinations/#{fp['slug']}" class="btn btn-sm gt-btn-accent mt-auto w-100">View</a>
+                            </div>
+                        </div>
+                    </div>
+                </t>
+            </section>
+
+            <!-- Wireframe Bottom Section: Previous Trips (3-column grid with View button) -->
+            <section class="mb-5">
+                <div class="gt-section-head">
+                    <h2 class="gt-section-title">Previous trips</h2>
+                    <span class="gt-section-meta">
+                        <t t-if="previous_trips"><t t-out="len(previous_trips)"/> completed</t>
+                        <t t-else="">Explore world routes</t>
+                    </span>
+                </div>
+                <t t-if="previous_trips">
+                    <div class="gt-trips-grid">
+                        <div t-foreach="previous_trips" t-as="trip" class="gt-editorial-trip-card">
+                            <div class="gt-trip-img-wrap">
+                                <img t-att-src="trip_images.get(trip.id, '/gt_travel/static/src/img/hero_dolomites.jpg')" t-att-alt="trip.name" loading="lazy"/>
+                            </div>
+                            <div class="gt-trip-body">
+                                <div class="gt-trip-dates"><t t-out="trip.date_start"/> – <t t-out="trip.date_end"/></div>
+                                <h3 class="gt-trip-title" t-out="trip.name"/>
+                                <p class="gt-trip-meta mb-3"><t t-out="trip.duration_days"/> days · <t t-out="trip.stop_count"/> sections</p>
+                                <a t-attf-href="/trips/#{trip.id}" class="btn btn-sm btn-outline-primary mt-auto w-100">View</a>
+                            </div>
+                        </div>
+                    </div>
+                </t>
+                <t t-else="">
+                    <div class="gt-trips-grid">
+                        <div t-foreach="featured_previous" t-as="fp" class="gt-editorial-trip-card">
+                            <div class="gt-trip-img-wrap">
+                                <img t-att-src="fp['image']" t-att-alt="fp['title']" loading="lazy"/>
+                            </div>
+                            <div class="gt-trip-body">
+                                <div class="gt-trip-dates">WORLD · <t t-out="fp['default_days']"/> DAYS</div>
+                                <h3 class="gt-trip-title" t-out="fp['title']"/>
+                                <p class="gt-trip-meta mb-3" t-out="fp['tagline']"/>
+                                <a t-attf-href="/destinations/#{fp['slug']}" class="btn btn-sm btn-outline-primary mt-auto w-100">View</a>
+                            </div>
+                        </div>
+                    </div>
+                </t>
+            </section>
+
+            <!-- Secondary: Saved Cities & Account Archive -->
+            <div class="row g-4">
+                <div class="col-lg-7">
+                    <div class="gt-card p-4 h-100">
+                        <h3 class="gt-serif h4 mb-3">Saved cities</h3>
                         <t t-if="saved_cities">
                             <div t-foreach="saved_cities" t-as="sc" class="d-flex justify-content-between align-items-center py-2 border-bottom small">
                                 <span><strong t-out="sc.name"/>, <t t-out="sc.country_id.name"/></span>
@@ -594,10 +1105,11 @@
                             </form>
                         </t>
                     </div>
-
-                    <div t-if="not is_admin" class="gt-card p-4 border-danger">
-                        <h2 class="h6 fw-bold text-danger mb-2">Deactivate Account</h2>
-                        <p class="small gt-muted mb-2">Type <code>DEACTIVATE</code> to archive your account and sign out.</p>
+                </div>
+                <div class="col-lg-5" t-if="not is_admin">
+                    <div class="gt-card p-4 border-danger h-100">
+                        <h3 class="gt-serif h4 text-danger mb-2">Deactivate account</h3>
+                        <p class="small gt-muted mb-2">Type <code>DEACTIVATE</code> to safely deactivate and archive your account (<code>active=False</code>) and sign out — preserving relational trip integrity while fulfilling account removal.</p>
                         <form action="/my/profile/deactivate" method="post">
                             <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
                             <div class="input-group input-group-sm">

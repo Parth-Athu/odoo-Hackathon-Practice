@@ -1,0 +1,243 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Search / Filters (Odoo 19 plain <group> with no expand/string) -->
+    <record id="view_gt_user_search" model="ir.ui.view">
+        <field name="name">gt.res.users.search</field>
+        <field name="model">res.users</field>
+        <field name="arch" type="xml">
+            <search string="Search Users">
+                <field name="name"/>
+                <field name="login"/>
+                <field name="email"/>
+                <filter name="filter_portal" string="Portal Travelers" domain="[('gt_role', '=', 'portal')]"/>
+                <filter name="filter_traveler" string="Internal Travelers" domain="[('gt_role', '=', 'traveler')]"/>
+                <filter name="filter_admin" string="Admins" domain="[('gt_role', '=', 'admin')]"/>
+                <separator/>
+                <filter name="filter_share" string="External (Portal)" domain="[('share', '=', True)]"/>
+                <filter name="filter_internal" string="Internal Users" domain="[('share', '=', False)]"/>
+                <separator/>
+                <filter name="filter_archived" string="Archived" domain="[('active', '=', False)]"/>
+                <group>
+                    <filter name="group_by_role" string="Role" context="{'group_by': 'gt_role'}"/>
+                    <filter name="group_by_share" string="Portal vs Internal" context="{'group_by': 'share'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- List View (shows total user count at top right + total trips sum at bottom) -->
+    <record id="view_gt_user_list" model="ir.ui.view">
+        <field name="name">gt.res.users.list</field>
+        <field name="model">res.users</field>
+        <field name="arch" type="xml">
+            <list string="Users" decoration-muted="not active">
+                <field name="name"/>
+                <field name="login" string="Login / Email"/>
+                <field name="gt_role" widget="badge"
+                       decoration-success="gt_role == 'admin'"
+                       decoration-info="gt_role == 'traveler'"
+                       decoration-warning="gt_role == 'portal'"/>
+                <field name="share" string="Portal Only"/>
+                <field name="gt_trip_count" sum="Total Trips"/>
+                <field name="preferred_currency_id" optional="show"/>
+                <field name="login_date" string="Last Login"/>
+                <field name="active" column_invisible="True"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Kanban View (Odoo 19 card template) -->
+    <record id="view_gt_user_kanban" model="ir.ui.view">
+        <field name="name">gt.res.users.kanban</field>
+        <field name="model">res.users</field>
+        <field name="arch" type="xml">
+            <kanban default_group_by="gt_role">
+                <field name="name"/>
+                <field name="login"/>
+                <field name="gt_role"/>
+                <field name="gt_trip_count"/>
+                <field name="login_date"/>
+                <field name="active"/>
+                <field name="image_1920"/>
+                <templates>
+                    <t t-name="card">
+                        <div class="d-flex gap-2 align-items-center mb-2">
+                            <field name="image_1920" widget="image" options="{'size': [44, 44]}" class="rounded-circle flex-shrink-0"/>
+                            <div class="overflow-hidden">
+                                <div class="fw-bold text-truncate"><field name="name"/></div>
+                                <div class="small text-muted text-truncate"><field name="login"/></div>
+                            </div>
+                        </div>
+                        <footer>
+                            <span class="small text-muted">
+                                Trips: <strong><field name="gt_trip_count"/></strong>
+                            </span>
+                            <field name="gt_role" widget="badge" class="ms-auto"/>
+                        </footer>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <!-- Graph View (Users by Role) -->
+    <record id="view_gt_user_graph" model="ir.ui.view">
+        <field name="name">gt.res.users.graph</field>
+        <field name="model">res.users</field>
+        <field name="arch" type="xml">
+            <graph string="Users by Role" type="bar">
+                <field name="gt_role"/>
+            </graph>
+        </field>
+    </record>
+
+    <!-- Pivot View -->
+    <record id="view_gt_user_pivot" model="ir.ui.view">
+        <field name="name">gt.res.users.pivot</field>
+        <field name="model">res.users</field>
+        <field name="arch" type="xml">
+            <pivot string="User Breakdown">
+                <field name="gt_role" type="row"/>
+                <field name="gt_trip_count" type="measure"/>
+            </pivot>
+        </field>
+    </record>
+
+    <!-- Management Form View -->
+    <record id="view_gt_user_form" model="ir.ui.view">
+        <field name="name">gt.res.users.form</field>
+        <field name="model">res.users</field>
+        <field name="arch" type="xml">
+            <form string="Globe Trotter User">
+                <header>
+                    <button name="action_open_gt_password_wizard" type="object" string="Set Password" class="btn-primary" invisible="not id"/>
+                    <button name="action_gt_set_portal" type="object" string="Set Portal" class="btn-secondary" invisible="not id or gt_role == 'portal'"/>
+                    <button name="action_gt_set_traveler" type="object" string="Set Traveler" class="btn-secondary" invisible="not id or gt_role == 'traveler'"/>
+                    <button name="action_gt_set_admin" type="object" string="Set Admin" class="btn-secondary" invisible="not id or gt_role == 'admin'"/>
+                    <button name="action_gt_toggle_archive" type="object" string="Archive" class="btn-outline-danger" invisible="not id or not active" confirm="Archive this user? They will not be able to log in, and their trips stay saved."/>
+                    <button name="action_gt_toggle_archive" type="object" string="Restore" class="btn-outline-success" invisible="not id or active"/>
+                </header>
+                <sheet>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                    <div class="oe_button_box" name="button_box">
+                        <button name="action_view_gt_trips" type="object" class="oe_stat_button" icon="fa-plane" invisible="not id">
+                            <field name="gt_trip_count" widget="statinfo" string="Trips"/>
+                        </button>
+                    </div>
+                    <field name="image_1920" widget="image" class="oe_avatar"/>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1><field name="name" placeholder="e.g. Rahul Patel"/></h1>
+                    </div>
+                    <field name="active" invisible="1"/>
+                    <group>
+                        <group>
+                            <field name="login" string="Login / Email" placeholder="e.g. rahul@test.local"/>
+                            <field name="email" placeholder="Same as login if left blank"/>
+                            <field name="phone"/>
+                            <field name="city"/>
+                            <field name="country_id"/>
+                            <field name="gt_role" readonly="1" widget="badge"/>
+                        </group>
+                        <group>
+                            <field name="share" readonly="1" string="Portal Only"/>
+                            <field name="login_date" readonly="1" string="Last Login"/>
+                            <field name="preferred_currency_id"/>
+                            <field name="lang"/>
+                        </group>
+                    </group>
+                    <group>
+                        <field name="gt_bio" placeholder="Additional user notes..."/>
+                    </group>
+                    <div class="alert alert-info py-2 small" role="status" invisible="id">
+                        Save this new user first, then click <strong>Set Password</strong> and pick a role button (<strong>Set Portal</strong>, <strong>Set Traveler</strong>, or <strong>Set Admin</strong>) in the top bar.
+                    </div>
+                    <notebook invisible="not id">
+                        <page string="Trips">
+                            <field name="gt_trip_ids" readonly="1">
+                                <list>
+                                    <field name="name"/>
+                                    <field name="date_start"/>
+                                    <field name="date_end"/>
+                                    <field name="stop_count"/>
+                                    <field name="total_cost"/>
+                                    <field name="budget_limit"/>
+                                    <field name="currency_id"/>
+                                    <field name="state"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Saved Cities">
+                            <field name="saved_city_ids" widget="many2many_tags"/>
+                        </page>
+                        <page string="Security Groups">
+                            <field name="group_ids" readonly="1" widget="many2many_tags"/>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Set Password Popup Wizard -->
+    <record id="view_gt_user_pw_wizard_form" model="ir.ui.view">
+        <field name="name">gt.user.password.wizard.form</field>
+        <field name="model">gt.user.password.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Set User Password">
+                <group>
+                    <field name="user_id" readonly="1"/>
+                    <field name="new_password" password="True"/>
+                    <field name="confirm_password" password="True"/>
+                </group>
+                <footer>
+                    <button name="action_apply" type="object" string="Save Password" class="btn-primary"/>
+                    <button string="Cancel" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <!-- Window Action (shows BOTH Internal and Portal users) -->
+    <record id="action_gt_users" model="ir.actions.act_window">
+        <field name="name">Users</field>
+        <field name="res_model">res.users</field>
+        <field name="view_mode">list,kanban,graph,pivot,form</field>
+        <field name="domain">[]</field>
+        <field name="search_view_id" ref="view_gt_user_search"/>
+    </record>
+
+    <record id="action_gt_users_view_list" model="ir.actions.act_window.view">
+        <field name="sequence" eval="1"/>
+        <field name="view_mode">list</field>
+        <field name="view_id" ref="view_gt_user_list"/>
+        <field name="act_window_id" ref="action_gt_users"/>
+    </record>
+    <record id="action_gt_users_view_kanban" model="ir.actions.act_window.view">
+        <field name="sequence" eval="2"/>
+        <field name="view_mode">kanban</field>
+        <field name="view_id" ref="view_gt_user_kanban"/>
+        <field name="act_window_id" ref="action_gt_users"/>
+    </record>
+    <record id="action_gt_users_view_graph" model="ir.actions.act_window.view">
+        <field name="sequence" eval="3"/>
+        <field name="view_mode">graph</field>
+        <field name="view_id" ref="view_gt_user_graph"/>
+        <field name="act_window_id" ref="action_gt_users"/>
+    </record>
+    <record id="action_gt_users_view_pivot" model="ir.actions.act_window.view">
+        <field name="sequence" eval="4"/>
+        <field name="view_mode">pivot</field>
+        <field name="view_id" ref="view_gt_user_pivot"/>
+        <field name="act_window_id" ref="action_gt_users"/>
+    </record>
+    <record id="action_gt_users_view_form" model="ir.actions.act_window.view">
+        <field name="sequence" eval="5"/>
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="view_gt_user_form"/>
+        <field name="act_window_id" ref="action_gt_users"/>
+    </record>
+
+    <!-- Menu Item inside Globe Trotter Backend (Admin only) -->
+    <menuitem id="menu_gt_users" name="Users" parent="menu_gt_root" action="action_gt_users" sequence="50"/>
+</odoo>

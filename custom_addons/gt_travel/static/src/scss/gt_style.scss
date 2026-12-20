@@ -1,83 +1,810 @@
-$gt-primary: #0F2A3D;
-$gt-accent: #0D9488;
-$gt-accent-dark: #0F766E;
-$gt-warning: #D97706;
-$gt-danger: #DC2626;
-$gt-bg: #F8FAFC;
+/* ==========================================================================
+   GlobalTrotter — Editorial Field Journal & Trip Planner Design System
+   ========================================================================== */
+
+$gt-canvas: #FAF7F2;
+$gt-header-bg: #F3EDE6;
 $gt-surface: #FFFFFF;
-$gt-border: #E2E8F0;
-$gt-ink: #1E293B;
-$gt-muted: #64748B;
+$gt-surface-soft: #F7F2EC;
+$gt-border: #E6DED4;
+$gt-border-strong: #D6CBC0;
+
+$gt-ink: #231F1B;
+$gt-ink-soft: #4A423A;
+$gt-muted: #7A7066;
+
+$gt-accent: #7C361E;
+$gt-accent-dark: #602815;
+$gt-accent-soft: #F5EAE4;
+$gt-sage: #4B6A58;
+$gt-amber: #B4693C;
+$gt-slate: #3F5B6B;
+$gt-danger: #B42318;
+
+$gt-font-serif: "Cormorant Garamond", "Instrument Serif", Georgia, "Times New Roman", serif;
+$gt-font-sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+
+/* Hide default Odoo chrome whenever gt_layout is rendered */
+body:has(.gt-app) > #wrapwrap > header,
+body:has(.gt-app) > #wrapwrap > footer {
+    display: none !important;
+}
 
 .gt-app {
-    background-color: $gt-bg;
+    background-color: $gt-canvas;
     color: $gt-ink;
     min-height: 100vh;
+    font-family: $gt-font-sans;
+    -webkit-font-smoothing: antialiased;
     overflow-x: hidden;
-    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 }
 
-.gt-navbar {
-    background-color: $gt-primary;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-    padding: 0.75rem 0;
+/* Serif headings utility */
+.gt-serif {
+    font-family: $gt-font-serif;
+    letter-spacing: -0.015em;
+    font-weight: 500;
+}
 
-    .navbar-brand {
-        color: #FFFFFF;
-        font-weight: 700;
-        letter-spacing: -0.02em;
-        &:hover { color: #99F6E4; }
+/* -------------------- Shell: Slim Left Rail + Top Header -------------------- */
+.gt-shell {
+    display: flex;
+    min-height: 100vh;
+    width: 100%;
+    background-color: $gt-canvas;
+}
+
+.gt-sidebar {
+    width: 76px;
+    flex-shrink: 0;
+    background-color: $gt-canvas;
+    border-right: 1px solid $gt-border;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 1rem 0 1.5rem;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    z-index: 20;
+}
+
+.gt-rail-brand {
+    width: 42px;
+    height: 42px;
+    border-radius: 999px;
+    background-color: $gt-header-bg;
+    border: 1px solid $gt-border;
+    color: $gt-ink;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    margin-bottom: 1.75rem;
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+
+    &:hover {
+        background-color: $gt-accent-soft;
+        border-color: rgba($gt-accent, 0.35);
+        color: $gt-accent;
+    }
+}
+
+.gt-rail-nav {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1.25rem;
+    width: 100%;
+}
+
+.gt-rail-link {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.18rem;
+    width: 62px;
+    padding: 0.45rem 0.25rem;
+    border-radius: 10px;
+    text-decoration: none;
+    color: $gt-muted;
+    transition: color 0.15s ease, background-color 0.15s ease;
+
+    .gt-rail-num {
+        font-size: 0.72rem;
+        font-weight: 600;
+        line-height: 1.1;
+        letter-spacing: 0.04em;
     }
 
-    .nav-link {
-        color: rgba(255, 255, 255, 0.82);
+    .gt-rail-label {
+        font-size: 0.68rem;
         font-weight: 500;
-        padding: 0.45rem 0.9rem;
-        border-radius: 0.5rem;
-        &:hover { color: #FFFFFF; background-color: rgba(255, 255, 255, 0.08); }
-        &.active { color: #FFFFFF; background-color: rgba(13, 148, 136, 0.28); }
+        line-height: 1.15;
     }
 
-    .navbar-toggler {
-        border-color: rgba(255, 255, 255, 0.35);
+    &:hover {
+        color: $gt-ink;
+        background-color: rgba($gt-border, 0.45);
+    }
+
+    &.active {
+        color: $gt-accent;
+        background-color: $gt-accent-soft;
+
+        .gt-rail-num,
+        .gt-rail-label {
+            font-weight: 600;
+        }
     }
 }
 
-.gt-btn-accent {
-    background-color: $gt-accent;
-    border-color: $gt-accent;
-    color: #FFFFFF;
+.gt-shell-main {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+.gt-topbar {
+    background-color: $gt-header-bg;
+    border-bottom: 1px solid $gt-border;
+    min-height: 70px;
+    padding: 0.75rem 2.25rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    position: sticky;
+    top: 0;
+    z-index: 15;
+}
+
+.gt-topbar-brand {
+    display: flex;
+    align-items: baseline;
+    gap: 0.9rem;
+    text-decoration: none;
+    min-width: 0;
+
+    .gt-brand-wordmark {
+        font-family: $gt-font-serif;
+        font-size: 1.75rem;
+        font-weight: 500;
+        line-height: 1;
+        color: $gt-ink;
+        letter-spacing: -0.02em;
+    }
+
+    .gt-brand-tagline {
+        font-size: 0.78rem;
+        color: $gt-muted;
+        font-weight: 400;
+        white-space: nowrap;
+    }
+
+    &:hover .gt-brand-wordmark {
+        color: $gt-accent;
+    }
+}
+
+.gt-topbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    flex-shrink: 0;
+}
+
+.gt-user-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.25rem 0.9rem 0.25rem 0.3rem;
+    background-color: $gt-surface;
+    border: 1px solid $gt-border;
+    border-radius: 999px;
+    color: $gt-ink;
+    font-size: 0.82rem;
+    font-weight: 500;
+    text-decoration: none;
+    cursor: pointer;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+
+    &:hover,
+    &:focus {
+        border-color: $gt-border-strong;
+        box-shadow: 0 2px 8px rgba(35, 31, 27, 0.06);
+        color: $gt-ink;
+    }
+
+    &::after {
+        display: none;
+    }
+}
+
+.gt-user-avatar {
+    width: 30px;
+    height: 30px;
+    border-radius: 999px;
+    background-color: $gt-accent-soft;
+    color: $gt-accent;
     font-weight: 600;
-    border-radius: 0.5rem;
-    &:hover, &:focus {
+    font-size: 0.78rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    flex-shrink: 0;
+
+    img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+}
+
+.gt-user-menu {
+    border: 1px solid $gt-border;
+    border-radius: 12px;
+    box-shadow: 0 14px 36px rgba(35, 31, 27, 0.12);
+    padding: 0.4rem;
+    background-color: $gt-surface;
+    min-width: 210px;
+
+    .dropdown-item {
+        border-radius: 8px;
+        font-size: 0.84rem;
+        color: $gt-ink-soft;
+        padding: 0.48rem 0.75rem;
+
+        &:hover {
+            background-color: $gt-surface-soft;
+            color: $gt-ink;
+        }
+
+        &.text-danger:hover {
+            background-color: #FEF2F2;
+            color: $gt-danger;
+        }
+    }
+
+    .dropdown-divider {
+        border-color: $gt-border;
+        margin: 0.35rem 0;
+    }
+}
+
+.gt-main {
+    width: 100%;
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 1.75rem 2.25rem 3rem;
+    flex-grow: 1;
+}
+
+.gt-footer {
+    border-top: 1px solid $gt-border;
+    background-color: $gt-canvas;
+    padding: 1rem 2.25rem;
+    font-size: 0.76rem;
+    color: $gt-muted;
+}
+
+/* -------------------- Buttons -------------------- */
+.gt-btn-accent,
+.gt-app .btn-accent {
+    background-color: $gt-accent;
+    border: 1px solid $gt-accent;
+    color: #FFFFFF;
+    font-weight: 500;
+    font-size: 0.84rem;
+    border-radius: 8px;
+    padding: 0.52rem 1.15rem;
+    transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+
+    &:hover,
+    &:focus {
         background-color: $gt-accent-dark;
         border-color: $gt-accent-dark;
         color: #FFFFFF;
     }
 }
 
-.gt-hero {
-    background: linear-gradient(135deg, $gt-primary 0%, #164E63 100%);
-    color: #FFFFFF;
-    border-radius: 1rem;
-    padding: 2rem;
+.gt-btn-pill-sm {
+    padding: 0.46rem 1.05rem;
+    font-size: 0.82rem;
+    border-radius: 8px;
 }
 
+.gt-app .btn-primary {
+    background-color: $gt-accent;
+    border-color: $gt-accent;
+    color: #FFFFFF;
+    border-radius: 8px;
+    font-weight: 500;
+
+    &:hover,
+    &:focus {
+        background-color: $gt-accent-dark;
+        border-color: $gt-accent-dark;
+        color: #FFFFFF;
+    }
+}
+
+.gt-app .btn-outline-primary {
+    color: $gt-accent;
+    border-color: rgba($gt-accent, 0.45);
+    border-radius: 8px;
+    font-weight: 500;
+
+    &:hover,
+    &:focus {
+        background-color: $gt-accent;
+        border-color: $gt-accent;
+        color: #FFFFFF;
+    }
+}
+
+.gt-app .btn-outline-secondary {
+    color: $gt-ink-soft;
+    border-color: $gt-border;
+    background-color: $gt-surface;
+    border-radius: 8px;
+    font-weight: 500;
+
+    &:hover,
+    &:focus {
+        background-color: $gt-surface-soft;
+        border-color: $gt-border-strong;
+        color: $gt-ink;
+    }
+}
+
+/* -------------------- Hero Banner (Screen 3) -------------------- */
+.gt-hero-banner {
+    position: relative;
+    border-radius: 12px;
+    overflow: hidden;
+    min-height: 290px;
+    display: flex;
+    align-items: flex-end;
+    background-color: #2C2621;
+    border: 1px solid rgba(35, 31, 27, 0.08);
+    box-shadow: 0 6px 22px rgba(35, 31, 27, 0.06);
+
+    .gt-hero-img {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: center 42%;
+    }
+
+    .gt-hero-scrim {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(
+            180deg,
+            rgba(22, 18, 15, 0.08) 0%,
+            rgba(22, 18, 15, 0.28) 42%,
+            rgba(18, 15, 12, 0.82) 100%
+        );
+    }
+
+    .gt-hero-content {
+        position: relative;
+        z-index: 2;
+        padding: 2.15rem 2.35rem;
+        max-width: 720px;
+        color: #FFFFFF;
+    }
+
+    .gt-hero-eyebrow {
+        font-size: 0.7rem;
+        font-weight: 600;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: rgba(255, 255, 255, 0.86);
+        margin-bottom: 0.45rem;
+    }
+
+    .gt-hero-title {
+        font-family: $gt-font-serif;
+        font-size: clamp(2rem, 3.8vw, 3.15rem);
+        font-weight: 500;
+        line-height: 1.06;
+        letter-spacing: -0.02em;
+        margin-bottom: 0.55rem;
+        color: #FFFFFF;
+    }
+
+    .gt-hero-subtitle {
+        font-size: 0.92rem;
+        line-height: 1.45;
+        color: rgba(255, 255, 255, 0.88);
+        margin: 0;
+        max-width: 560px;
+    }
+}
+
+/* Legacy compact hero for shared/detail views */
+.gt-hero {
+    background: linear-gradient(135deg, #2D2520 0%, #5B3324 100%);
+    color: #FFFFFF;
+    border-radius: 12px;
+    padding: 1.85rem 2rem;
+}
+
+/* -------------------- Search & Filter Toolbar -------------------- */
+.gt-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+    margin: 1.65rem 0 2.1rem;
+}
+
+.gt-search-wrap {
+    position: relative;
+    flex: 1 1 320px;
+    min-width: 240px;
+
+    .gt-search-input {
+        width: 100%;
+        height: 44px;
+        background-color: $gt-surface;
+        border: 1px solid $gt-border;
+        border-radius: 8px;
+        padding: 0 2.6rem 0 1rem;
+        font-size: 0.86rem;
+        color: $gt-ink;
+        outline: none;
+        transition: border-color 0.15s ease, box-shadow 0.15s ease;
+
+        &::placeholder {
+            color: $gt-muted;
+        }
+
+        &:focus {
+            border-color: rgba($gt-accent, 0.55);
+            box-shadow: 0 0 0 3px rgba($gt-accent, 0.12);
+        }
+    }
+
+    .gt-search-icon {
+        position: absolute;
+        right: 0.9rem;
+        top: 50%;
+        transform: translateY(-50%);
+        color: $gt-muted;
+        font-size: 0.88rem;
+        pointer-events: none;
+    }
+}
+
+.gt-toolbar-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.65rem;
+}
+
+.gt-filter-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    height: 44px;
+    padding: 0 0.85rem;
+    background-color: $gt-surface;
+    border: 1px solid $gt-border;
+    border-radius: 8px;
+    color: $gt-ink-soft;
+    font-size: 0.82rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+
+    &:hover {
+        border-color: $gt-border-strong;
+        background-color: $gt-surface-soft;
+    }
+
+    .gt-pill-icon {
+        color: $gt-muted;
+        font-size: 0.82rem;
+    }
+
+    select {
+        border: 0;
+        background: transparent;
+        color: $gt-ink;
+        font-size: 0.82rem;
+        font-weight: 500;
+        padding-right: 0.25rem;
+        outline: none;
+        cursor: pointer;
+    }
+}
+
+/* -------------------- Section Headings -------------------- */
+.gt-section-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-bottom: 0.7rem;
+    margin-bottom: 1.15rem;
+    border-bottom: 1px solid $gt-border;
+
+    .gt-section-title {
+        font-family: $gt-font-serif;
+        font-size: 1.85rem;
+        font-weight: 500;
+        color: $gt-ink;
+        margin: 0;
+        line-height: 1.15;
+    }
+
+    .gt-section-meta {
+        font-size: 0.78rem;
+        color: $gt-muted;
+        font-weight: 400;
+        white-space: nowrap;
+    }
+}
+
+/* -------------------- Editorial Grids & Cards -------------------- */
+.gt-regions-grid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 1rem;
+}
+
+.gt-trips-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.15rem;
+}
+
+.gt-region-card,
+.gt-editorial-trip-card,
+.gt-suggestion-card {
+    display: flex;
+    flex-direction: column;
+    background-color: $gt-surface;
+    border: 1px solid $gt-border;
+    border-radius: 10px;
+    overflow: hidden;
+    text-decoration: none;
+    color: $gt-ink;
+    transition: transform 0.16s ease, box-shadow 0.18s ease, border-color 0.16s ease;
+
+    &:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 26px rgba(35, 31, 27, 0.08);
+        border-color: $gt-border-strong;
+        color: $gt-ink;
+    }
+}
+
+.gt-region-img-wrap {
+    aspect-ratio: 4 / 3.4;
+    overflow: hidden;
+    background-color: $gt-surface-soft;
+
+    img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 0.35s ease;
+    }
+}
+
+.gt-region-card:hover .gt-region-img-wrap img {
+    transform: scale(1.04);
+}
+
+.gt-region-body {
+    padding: 0.78rem 0.9rem 0.88rem;
+
+    .gt-region-title {
+        font-size: 0.86rem;
+        font-weight: 600;
+        color: $gt-ink;
+        margin-bottom: 0.15rem;
+    }
+
+    .gt-region-meta {
+        font-size: 0.75rem;
+        color: $gt-muted;
+    }
+}
+
+.gt-trip-img-wrap {
+    aspect-ratio: 16 / 10.6;
+    overflow: hidden;
+    background: linear-gradient(135deg, #40342C 0%, #7C361E 100%);
+    position: relative;
+
+    img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 0.35s ease;
+    }
+}
+
+.gt-editorial-trip-card:hover .gt-trip-img-wrap img {
+    transform: scale(1.035);
+}
+
+.gt-trip-body {
+    padding: 0.95rem 1.05rem 1.1rem;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+
+    .gt-trip-dates {
+        font-size: 0.67rem;
+        font-weight: 600;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: $gt-muted;
+        margin-bottom: 0.3rem;
+    }
+
+    .gt-trip-title {
+        font-size: 1rem;
+        font-weight: 600;
+        color: $gt-ink;
+        margin-bottom: 0.25rem;
+        line-height: 1.25;
+    }
+
+    .gt-trip-meta {
+        font-size: 0.78rem;
+        color: $gt-muted;
+        margin-bottom: 0;
+    }
+}
+
+/* Suggestion cards on Create Trip (Screen 4 — 3x2 grid) */
+.gt-suggestion-card {
+    cursor: pointer;
+    position: relative;
+
+    &.is-selected {
+        border-color: $gt-accent;
+        box-shadow: 0 0 0 2px rgba($gt-accent, 0.2);
+
+        .gt-suggestion-check {
+            background-color: $gt-accent;
+            border-color: $gt-accent;
+            color: #FFFFFF;
+        }
+    }
+
+    .gt-suggestion-img {
+        aspect-ratio: 16 / 10;
+        overflow: hidden;
+        position: relative;
+        background-color: $gt-surface-soft;
+
+        img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.35s ease;
+        }
+    }
+
+    &:hover .gt-suggestion-img img {
+        transform: scale(1.04);
+    }
+
+    .gt-suggestion-check {
+        position: absolute;
+        top: 0.65rem;
+        right: 0.65rem;
+        width: 26px;
+        height: 26px;
+        border-radius: 999px;
+        background-color: rgba(255, 255, 255, 0.9);
+        border: 1px solid rgba(35, 31, 27, 0.18);
+        color: transparent;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.72rem;
+        transition: all 0.15s ease;
+    }
+
+    .gt-suggestion-badge {
+        position: absolute;
+        bottom: 0.6rem;
+        left: 0.65rem;
+        padding: 0.18rem 0.55rem;
+        border-radius: 999px;
+        background-color: rgba(28, 24, 20, 0.72);
+        color: #FFFFFF;
+        font-size: 0.66rem;
+        font-weight: 500;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+    }
+
+    .gt-suggestion-body {
+        padding: 0.9rem 1rem;
+    }
+
+    .gt-suggestion-title {
+        font-size: 0.92rem;
+        font-weight: 600;
+        color: $gt-ink;
+        margin-bottom: 0.2rem;
+    }
+
+    .gt-suggestion-desc {
+        font-size: 0.78rem;
+        color: $gt-muted;
+        line-height: 1.4;
+        margin: 0;
+    }
+}
+
+.gt-region-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.32rem 0.75rem;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 500;
+    background-color: $gt-surface-soft;
+    border: 1px solid $gt-border;
+    color: $gt-ink-soft;
+    cursor: pointer;
+    transition: all 0.14s ease;
+
+    &:hover,
+    &.active {
+        background-color: $gt-accent-soft;
+        border-color: rgba($gt-accent, 0.45);
+        color: $gt-accent;
+    }
+}
+
+/* -------------------- Group Header (when Group by is used) -------------------- */
+.gt-group-label {
+    font-family: $gt-font-serif;
+    font-size: 1.25rem;
+    font-weight: 500;
+    color: $gt-ink;
+    margin: 1rem 0 0.65rem;
+    padding-left: 0.65rem;
+    border-left: 3px solid $gt-accent;
+}
+
+/* -------------------- Standard Surface Cards -------------------- */
 .gt-card {
     background-color: $gt-surface;
     border: 1px solid $gt-border;
-    border-radius: 0.85rem;
-    transition: transform 0.15s ease, box-shadow 0.15s ease;
+    border-radius: 12px;
+    transition: box-shadow 0.16s ease, border-color 0.16s ease;
+
     &:hover {
-        box-shadow: 0 8px 24px rgba(15, 42, 61, 0.07);
+        box-shadow: 0 8px 24px rgba(35, 31, 27, 0.06);
     }
 }
 
 .gt-kpi-value {
-    color: $gt-primary;
-    font-size: 1.55rem;
-    font-weight: 700;
-    line-height: 1.2;
+    color: $gt-ink;
+    font-family: $gt-font-serif;
+    font-size: 1.85rem;
+    font-weight: 600;
+    line-height: 1.15;
 }
 
 .gt-muted {
@@ -85,72 +812,1423 @@ $gt-muted: #64748B;
 }
 
 .gt-trip-cover {
-    height: 140px;
+    height: 155px;
     object-fit: cover;
-    border-top-left-radius: 0.85rem;
-    border-top-right-radius: 0.85rem;
-    background: linear-gradient(135deg, #0F2A3D 0%, #0D9488 100%);
+    border-top-left-radius: 11px;
+    border-top-right-radius: 11px;
+    background: linear-gradient(135deg, #3C312A 0%, #7C361E 100%);
 }
 
 .gt-badge-sync {
-    font-size: 0.72rem;
+    font-size: 0.7rem;
     font-weight: 600;
-    padding: 0.25rem 0.55rem;
+    padding: 0.22rem 0.6rem;
     border-radius: 999px;
+    letter-spacing: 0.02em;
 }
 
-.gt-badge-live { background-color: #CCFBF1; color: #0F766E; }
-.gt-badge-cache { background-color: #E0F2FE; color: #0369A1; }
-.gt-badge-offline { background-color: #FEF3C7; color: #B45309; }
-.gt-badge-overbudget { background-color: #FEE2E2; color: $gt-danger; }
+.gt-badge-live { background-color: #E7F0EA; color: $gt-sage; }
+.gt-badge-cache { background-color: #ECEFF1; color: $gt-slate; }
+.gt-badge-offline { background-color: #FBF1E6; color: #9A5524; }
+.gt-badge-overbudget { background-color: #FDECEC; color: $gt-danger; }
 
 .gt-stop-row {
     border-left: 4px solid $gt-accent;
 }
 
-@media (max-width: 576px) {
-    .gt-hero { padding: 1.25rem; }
-    .gt-kpi-value { font-size: 1.25rem; }
-}
-
-.gt-app a:not(.btn):not(.nav-link):not(.navbar-brand):not(.dropdown-item) {
-    color: $gt-accent-dark;
-    &:hover { color: $gt-primary; }
-}
-
-.gt-app .btn-primary {
-    background-color: $gt-primary;
-    border-color: $gt-primary;
-    color: #FFFFFF;
-    &:hover, &:focus {
-        background-color: #164E63;
-        border-color: #164E63;
-        color: #FFFFFF;
-    }
-}
-
-.gt-app .btn-outline-primary {
-    color: $gt-primary;
-    border-color: $gt-primary;
-    &:hover, &:focus {
-        background-color: $gt-primary;
-        border-color: $gt-primary;
-        color: #FFFFFF;
-    }
-}
-
-.gt-app .btn-outline-secondary {
-    color: $gt-muted;
+.gt-app .form-control,
+.gt-app .form-select {
+    background-color: $gt-surface;
     border-color: $gt-border;
-    &:hover, &:focus {
-        background-color: $gt-bg;
-        border-color: $gt-muted;
-        color: $gt-primary;
+    border-radius: 8px;
+    color: $gt-ink;
+
+    &::placeholder {
+        color: #9A8F84;
+    }
+
+    &:focus {
+        border-color: rgba($gt-accent, 0.55);
+        box-shadow: 0 0 0 0.2rem rgba($gt-accent, 0.14);
     }
 }
 
-.gt-app .form-control:focus,
-.gt-app .form-select:focus {
-    border-color: $gt-accent;
-    box-shadow: 0 0 0 0.2rem rgba(13, 148, 136, 0.18);
+.gt-app .form-label {
+    color: $gt-ink-soft;
+}
+
+.gt-app a:not(.btn):not(.gt-rail-link):not(.gt-rail-brand):not(.gt-topbar-brand):not(.gt-user-pill):not(.dropdown-item):not(.gt-region-card):not(.gt-editorial-trip-card):not(.gt-suggestion-card) {
+    color: $gt-accent;
+
+    &:hover {
+        color: $gt-accent-dark;
+    }
+}
+
+.gt-app .table {
+    --bs-table-bg: transparent;
+    --bs-table-border-color: #E6DED4;
+    color: $gt-ink;
+}
+
+.gt-app .breadcrumb-item + .breadcrumb-item::before {
+    color: $gt-muted;
+}
+
+.gt-empty-state {
+    background-color: $gt-surface;
+    border: 1px dashed $gt-border-strong;
+    border-radius: 12px;
+    padding: 2.25rem 1.5rem;
+    text-align: center;
+    color: $gt-muted;
+}
+
+/* -------------------- Subtle FX status strip -------------------- */
+.gt-status-strip {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-top: 2.4rem;
+    padding: 0.85rem 1.1rem;
+    background-color: $gt-surface-soft;
+    border: 1px solid $gt-border;
+    border-radius: 10px;
+    font-size: 0.78rem;
+    color: $gt-muted;
+
+    strong {
+        color: $gt-ink-soft;
+        font-weight: 600;
+    }
+}
+
+/* -------------------- Responsive -------------------- */
+@media (max-width: 1100px) {
+    .gt-regions-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 820px) {
+    .gt-shell {
+        flex-direction: column;
+    }
+
+    .gt-sidebar {
+        width: 100%;
+        height: auto;
+        position: static;
+        flex-direction: row;
+        justify-content: space-between;
+        padding: 0.6rem 1rem;
+        border-right: 0;
+        border-bottom: 1px solid $gt-border;
+    }
+
+    .gt-rail-brand {
+        margin-bottom: 0;
+        width: 36px;
+        height: 36px;
+    }
+
+    .gt-rail-nav {
+        flex-direction: row;
+        width: auto;
+        gap: 0.4rem;
+    }
+
+    .gt-rail-link {
+        width: auto;
+        padding: 0.35rem 0.6rem;
+        flex-direction: row;
+        gap: 0.35rem;
+    }
+
+    .gt-topbar {
+        padding: 0.7rem 1rem;
+    }
+
+    .gt-brand-tagline {
+        display: none;
+    }
+
+    .gt-main {
+        padding: 1.25rem 1rem 2.25rem;
+    }
+
+    .gt-hero-banner {
+        min-height: 230px;
+
+        .gt-hero-content {
+            padding: 1.35rem 1.25rem;
+        }
+    }
+
+    .gt-trips-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 576px) {
+    .gt-regions-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .gt-trips-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .gt-topbar-brand .gt-brand-wordmark {
+        font-size: 1.4rem;
+    }
+
+    .gt-user-pill .gt-user-name {
+        display: none;
+    }
+
+    .gt-user-pill {
+        padding: 0.22rem;
+    }
+}
+
+/* ==========================================================================
+   Screens 4, 5, 6, 7 — Auto-Itinerary, Section Builder, Listing, Profile
+   ========================================================================== */
+
+/* Scope tabs (India / World / All) */
+.gt-scope-tabs {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    padding: 0.25rem;
+    background-color: $gt-header-bg;
+    border: 1px solid $gt-border;
+    border-radius: 999px;
+}
+
+.gt-scope-tab {
+    border: 0;
+    background: transparent;
+    color: $gt-muted;
+    font-size: 0.8rem;
+    font-weight: 500;
+    padding: 0.35rem 0.95rem;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+
+    &:hover {
+        color: $gt-ink;
+    }
+
+    &.active {
+        background-color: $gt-surface;
+        color: $gt-accent;
+        font-weight: 600;
+        box-shadow: 0 1px 4px rgba(35, 31, 27, 0.08);
+    }
+}
+
+/* Auto-itinerary preview panel on Screen 4 */
+.gt-itinerary-preview {
+    background-color: $gt-surface-soft;
+    border: 1px solid $gt-border;
+    border-radius: 12px;
+    padding: 1.15rem 1.25rem;
+}
+
+.gt-preview-steps {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.85rem;
+}
+
+.gt-preview-step {
+    background-color: $gt-surface;
+    border: 1px solid $gt-border;
+    border-left: 3px solid $gt-accent;
+    border-radius: 9px;
+    padding: 0.85rem 0.95rem;
+
+    .gt-preview-step-num {
+        font-size: 0.67rem;
+        font-weight: 700;
+        letter-spacing: 0.09em;
+        text-transform: uppercase;
+        color: $gt-accent;
+        margin-bottom: 0.2rem;
+    }
+
+    .gt-preview-step-title {
+        font-size: 0.86rem;
+        font-weight: 600;
+        color: $gt-ink;
+        margin-bottom: 0.2rem;
+    }
+
+    .gt-preview-step-meta {
+        font-size: 0.74rem;
+        color: $gt-muted;
+        line-height: 1.38;
+    }
+}
+
+/* -------------------- Screen 5: Build Itinerary Sections -------------------- */
+.gt-section-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 1.2rem;
+}
+
+.gt-itinerary-section-card {
+    background-color: $gt-surface;
+    border: 1px solid $gt-border;
+    border-left: 4px solid $gt-accent;
+    border-radius: 12px;
+    padding: 1.4rem 1.55rem;
+    transition: box-shadow 0.16s ease, border-color 0.16s ease;
+
+    &:hover {
+        box-shadow: 0 8px 24px rgba(35, 31, 27, 0.06);
+        border-color: $gt-border-strong;
+    }
+}
+
+.gt-section-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.2rem 0.65rem;
+    border-radius: 999px;
+    background-color: $gt-accent-soft;
+    color: $gt-accent;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+}
+
+.gt-section-boxes {
+    display: grid;
+    grid-template-columns: minmax(220px, 1fr) minmax(260px, 1.35fr);
+    gap: 0.85rem;
+    margin-top: 1rem;
+}
+
+.gt-section-pill-box {
+    background-color: $gt-surface-soft;
+    border: 1px solid $gt-border;
+    border-radius: 9px;
+    padding: 0.72rem 0.95rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.4rem 0.85rem;
+
+    .gt-box-label {
+        font-size: 0.7rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.07em;
+        color: $gt-muted;
+    }
+
+    .gt-box-value {
+        font-size: 0.88rem;
+        font-weight: 600;
+        color: $gt-ink;
+    }
+}
+
+.gt-add-section-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.55rem;
+    padding: 0.85rem 2.2rem;
+    border-radius: 10px;
+    background-color: $gt-surface;
+    border: 1.5px dashed $gt-accent;
+    color: $gt-accent;
+    font-size: 0.94rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.16s ease;
+
+    &:hover,
+    &:focus {
+        background-color: $gt-accent;
+        border-style: solid;
+        color: #FFFFFF;
+        box-shadow: 0 8px 20px rgba($gt-accent, 0.22);
+    }
+}
+
+/* -------------------- Screen 6: Horizontal Trip Overview Cards -------------------- */
+.gt-trip-overview-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.95rem;
+}
+
+.gt-trip-overview-card {
+    display: grid;
+    grid-template-columns: 220px 1fr auto;
+    align-items: stretch;
+    background-color: $gt-surface;
+    border: 1px solid $gt-border;
+    border-radius: 12px;
+    overflow: hidden;
+    transition: box-shadow 0.16s ease, border-color 0.16s ease, transform 0.14s ease;
+
+    &:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 10px 26px rgba(35, 31, 27, 0.07);
+        border-color: $gt-border-strong;
+    }
+
+    .gt-overview-media {
+        overflow: hidden;
+        background-color: $gt-surface-soft;
+        min-height: 138px;
+
+        img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+    }
+
+    .gt-overview-body {
+        padding: 1.15rem 1.35rem;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        min-width: 0;
+    }
+
+    .gt-overview-actions {
+        padding: 1.15rem 1.35rem;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-end;
+        justify-content: center;
+        gap: 0.5rem;
+        border-left: 1px solid $gt-border;
+        min-width: 155px;
+    }
+}
+
+.gt-overview-empty {
+    background-color: $gt-surface;
+    border: 1px dashed $gt-border-strong;
+    border-radius: 10px;
+    padding: 1rem 1.25rem;
+    font-size: 0.84rem;
+    color: $gt-muted;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+}
+
+/* -------------------- Screen 7: User Profile Hero -------------------- */
+.gt-profile-hero {
+    display: flex;
+    align-items: center;
+    gap: 2rem;
+    background-color: $gt-surface;
+    border: 1px solid $gt-border;
+    border-radius: 14px;
+    padding: 2rem 2.25rem;
+    margin-bottom: 2rem;
+}
+
+.gt-profile-avatar-lg {
+    width: 132px;
+    height: 132px;
+    border-radius: 999px;
+    border: 3px solid $gt-header-bg;
+    box-shadow: 0 0 0 1px $gt-border-strong;
+    background-color: $gt-accent-soft;
+    color: $gt-accent;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-family: $gt-font-serif;
+    font-size: 3.1rem;
+    font-weight: 600;
+    overflow: hidden;
+    flex-shrink: 0;
+
+    img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+}
+
+.gt-profile-stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.5rem;
+    margin-top: 0.9rem;
+    padding-top: 0.9rem;
+    border-top: 1px solid $gt-border;
+
+    .gt-stat-val {
+        font-family: $gt-font-serif;
+        font-size: 1.45rem;
+        font-weight: 600;
+        color: $gt-ink;
+        line-height: 1;
+    }
+
+    .gt-stat-lbl {
+        font-size: 0.72rem;
+        color: $gt-muted;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+    }
+}
+
+@media (max-width: 900px) {
+    .gt-preview-steps {
+        grid-template-columns: 1fr;
+    }
+
+    .gt-section-boxes {
+        grid-template-columns: 1fr;
+    }
+
+    .gt-trip-overview-card {
+        grid-template-columns: 1fr;
+
+        .gt-overview-media {
+            height: 170px;
+        }
+
+        .gt-overview-actions {
+            flex-direction: row;
+            justify-content: flex-start;
+            border-left: 0;
+            border-top: 1px solid $gt-border;
+            padding: 0.85rem 1.25rem;
+        }
+    }
+
+    .gt-profile-hero {
+        flex-direction: column;
+        text-align: center;
+        padding: 1.5rem;
+    }
+
+    .gt-profile-stats {
+        justify-content: center;
+    }
+}
+
+/* ==========================================================================
+   Screen 9 (Itinerary View + Expense Flow) & Screen 10 (Community Tab)
+   ========================================================================== */
+
+.gt-flow-day-block {
+    margin-bottom: 2rem;
+}
+
+.gt-flow-day-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-bottom: 0.9rem;
+}
+
+.gt-day-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.38rem 0.95rem;
+    border-radius: 9px;
+    background-color: $gt-accent;
+    color: #FFFFFF;
+    font-size: 0.86rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+}
+
+.gt-flow-col-heads {
+    display: grid;
+    grid-template-columns: 1fr 190px;
+    gap: 1rem;
+    padding: 0 0.25rem 0.5rem;
+    margin-bottom: 0.75rem;
+    border-bottom: 1px solid $gt-border;
+    font-family: $gt-font-serif;
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: $gt-ink;
+    text-align: center;
+}
+
+.gt-flow-list {
+    display: flex;
+    flex-direction: column;
+}
+
+.gt-flow-row {
+    display: grid;
+    grid-template-columns: 1fr 190px;
+    gap: 1rem;
+    align-items: stretch;
+}
+
+.gt-flow-activity-box {
+    background-color: $gt-surface;
+    border: 1px solid $gt-border;
+    border-left: 4px solid $gt-accent;
+    border-radius: 10px;
+    padding: 0.95rem 1.2rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+    transition: box-shadow 0.15s ease, border-color 0.15s ease;
+
+    &:hover {
+        box-shadow: 0 6px 18px rgba(35, 31, 27, 0.06);
+        border-color: $gt-border-strong;
+    }
+
+    &[data-kind="stay"] { border-left-color: $gt-slate; }
+    &[data-kind="transport"] { border-left-color: $gt-amber; }
+    &[data-kind="meals"] { border-left-color: $gt-sage; }
+}
+
+.gt-flow-expense-box {
+    background-color: $gt-surface-soft;
+    border: 1px solid $gt-border;
+    border-radius: 10px;
+    padding: 0.85rem 1rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+
+    .gt-exp-amount {
+        font-family: $gt-font-serif;
+        font-size: 1.35rem;
+        font-weight: 600;
+        color: $gt-accent;
+        line-height: 1.1;
+    }
+
+    .gt-exp-kind {
+        font-size: 0.68rem;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: $gt-muted;
+        margin-top: 0.18rem;
+    }
+}
+
+.gt-flow-arrow-row {
+    display: grid;
+    grid-template-columns: 1fr 190px;
+    gap: 1rem;
+
+    .gt-flow-arrow {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        height: 28px;
+        color: $gt-accent;
+        font-size: 0.95rem;
+        opacity: 0.72;
+    }
+}
+
+/* -------------------- Screen 10: Community Tab -------------------- */
+.gt-community-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 1.15rem;
+}
+
+.gt-community-row {
+    display: grid;
+    grid-template-columns: 56px 1fr;
+    gap: 1rem;
+    align-items: flex-start;
+}
+
+.gt-community-avatar {
+    width: 52px;
+    height: 52px;
+    border-radius: 999px;
+    border: 2px solid $gt-header-bg;
+    box-shadow: 0 0 0 1px $gt-border-strong;
+    color: #FFFFFF;
+    font-family: $gt-font-serif;
+    font-size: 1.35rem;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    flex-shrink: 0;
+    margin-top: 0.35rem;
+
+    img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+}
+
+.gt-community-card {
+    background-color: $gt-surface;
+    border: 1px solid $gt-border;
+    border-radius: 12px;
+    padding: 1.25rem 1.45rem;
+    display: grid;
+    grid-template-columns: 1fr 155px;
+    gap: 1.25rem;
+    align-items: center;
+    transition: box-shadow 0.16s ease, border-color 0.16s ease;
+
+    &:hover {
+        box-shadow: 0 10px 26px rgba(35, 31, 27, 0.065);
+        border-color: $gt-border-strong;
+    }
+
+    .gt-comm-thumb {
+        border-radius: 9px;
+        overflow: hidden;
+        aspect-ratio: 4 / 3;
+        background-color: $gt-surface-soft;
+
+        img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+    }
+}
+
+.gt-stars {
+    color: #C27B38;
+    font-size: 0.78rem;
+    letter-spacing: 0.05em;
+}
+
+.gt-helpful-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.38rem;
+    padding: 0.28rem 0.72rem;
+    border-radius: 999px;
+    border: 1px solid $gt-border;
+    background-color: $gt-surface-soft;
+    color: $gt-ink-soft;
+    font-size: 0.76rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.15s ease;
+
+    &:hover,
+    &.is-liked {
+        background-color: $gt-accent-soft;
+        border-color: rgba($gt-accent, 0.45);
+        color: $gt-accent;
+    }
+}
+
+@media (max-width: 768px) {
+    .gt-flow-col-heads,
+    .gt-flow-row,
+    .gt-flow-arrow-row {
+        grid-template-columns: 1fr 118px;
+        gap: 0.6rem;
+    }
+
+    .gt-community-row {
+        grid-template-columns: 42px 1fr;
+        gap: 0.65rem;
+    }
+
+    .gt-community-avatar {
+        width: 40px;
+        height: 40px;
+        font-size: 1.05rem;
+    }
+
+    .gt-community-card {
+        grid-template-columns: 1fr;
+    }
+
+    .gt-community-card .gt-comm-thumb {
+        max-height: 170px;
+        aspect-ratio: 16 / 9;
+    }
+}
+
+/* ==========================================================================
+   Dark Category Footer (Invincible-inspired), Destination Showcase,
+   Screen 11 (Global Calendar) & Screen 12 (Admin Panel)
+   ========================================================================== */
+
+/* -------------------- Minimal Dark Footer -------------------- */
+.gt-dark-footer {
+    background-color: #1F1A17;
+    color: #EAE4DC;
+    padding: 2rem 2.25rem 1.25rem;
+    margin-top: 2.5rem;
+    border-top: 1px solid rgba(224, 122, 75, 0.25);
+}
+
+.gt-dark-footer-inner {
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+.gt-footer-grid {
+    display: grid;
+    grid-template-columns: 1.6fr 1fr 1fr 1fr;
+    gap: 2rem;
+    padding-bottom: 1.5rem;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.gt-footer-wordmark {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    font-family: $gt-font-serif;
+    font-size: 1.55rem;
+    font-weight: 500;
+    color: #FFFFFF !important;
+    text-decoration: none;
+    margin-bottom: 0.45rem;
+
+    &:hover {
+        color: #F4E8DE !important;
+    }
+}
+
+.gt-footer-mark {
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    background-color: $gt-accent;
+    color: #FFFFFF;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.9rem;
+}
+
+.gt-footer-tagline {
+    font-size: 0.82rem;
+    line-height: 1.5;
+    color: #ABA196;
+    max-width: 260px;
+    margin: 0;
+}
+
+.gt-footer-col-title {
+    color: #E8885A;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin: 0.15rem 0 0.75rem;
+}
+
+.gt-footer-links {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+    font-size: 0.84rem;
+
+    a {
+        color: #D2C9BF !important;
+        text-decoration: none;
+        transition: color 0.15s ease;
+
+        &:hover {
+            color: #FFFFFF !important;
+        }
+
+        &.gt-footer-admin-link {
+            color: #E8885A !important;
+            font-weight: 600;
+        }
+    }
+}
+
+.gt-footer-legal {
+    padding-top: 1rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+    font-size: 0.76rem;
+    color: #968C81;
+}
+
+.gt-footer-backtop {
+    background: transparent;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    color: #DDD5CC;
+    font-size: 0.74rem;
+    font-weight: 600;
+    padding: 0.25rem 0.7rem;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+
+    &:hover {
+        background-color: $gt-accent;
+        border-color: $gt-accent;
+        color: #FFFFFF;
+    }
+}
+
+/* -------------------- Destination Showcase (/destinations/<slug>) -------------------- */
+.gt-bento-gallery {
+    display: grid;
+    grid-template-columns: 1.25fr 1fr;
+    gap: 0.65rem;
+    height: 360px;
+    border-radius: 14px;
+    overflow: hidden;
+}
+
+.gt-bento-main {
+    overflow: hidden;
+    background-color: $gt-surface-soft;
+    img { width: 100%; height: 100%; object-fit: cover; display: block; }
+}
+
+.gt-bento-side {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: 1fr 1fr;
+    gap: 0.65rem;
+    height: 100%;
+}
+
+.gt-bento-tile {
+    overflow: hidden;
+    background-color: $gt-surface-soft;
+    img { width: 100%; height: 100%; object-fit: cover; display: block; }
+}
+
+.gt-dest-block {
+    padding: 1.5rem 0;
+    border-bottom: 1px solid $gt-border;
+}
+
+.gt-trip-info-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.85rem;
+}
+
+.gt-info-tile {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.9rem 1rem;
+    background-color: $gt-surface;
+    border: 1px solid $gt-border;
+    border-radius: 10px;
+
+    .gt-info-icon {
+        width: 34px;
+        height: 34px;
+        border-radius: 8px;
+        background-color: $gt-accent-soft;
+        color: $gt-accent;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+    }
+
+    .gt-info-lbl { font-size: 0.7rem; color: $gt-muted; text-transform: uppercase; letter-spacing: 0.05em; }
+    .gt-info-val { font-size: 0.86rem; font-weight: 600; color: $gt-ink; }
+}
+
+.gt-hub-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(128px, 1fr));
+    gap: 0.75rem;
+}
+
+.gt-hub-card {
+    text-align: left;
+    padding: 0.75rem 0.85rem;
+    border-radius: 10px;
+    background-color: $gt-surface;
+    border: 1px solid $gt-border;
+    cursor: pointer;
+    transition: all 0.15s ease;
+
+    &:hover { border-color: $gt-border-strong; background-color: $gt-surface-soft; }
+    &.active {
+        border-color: $gt-accent;
+        background-color: $gt-accent-soft;
+        box-shadow: 0 0 0 2px rgba($gt-accent, 0.14);
+    }
+
+    .gt-hub-badge { font-size: 0.66rem; font-weight: 700; text-transform: uppercase; color: $gt-accent; margin-bottom: 0.25rem; }
+    .gt-hub-city { font-size: 0.88rem; font-weight: 600; color: $gt-ink; }
+    .gt-hub-price { font-size: 0.82rem; font-weight: 600; color: $gt-ink-soft; }
+    .gt-hub-mode { font-size: 0.68rem; color: $gt-muted; margin-top: 0.15rem; }
+}
+
+.gt-date-chip {
+    width: 42px;
+    height: 42px;
+    border-radius: 999px;
+    border: 1px solid $gt-border;
+    background-color: $gt-surface;
+    color: $gt-ink;
+    font-size: 0.84rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.14s ease;
+
+    &:hover { border-color: $gt-accent; color: $gt-accent; }
+    &.active { background-color: $gt-accent; border-color: $gt-accent; color: #FFFFFF; }
+}
+
+.gt-day-timeline {
+    display: flex;
+    flex-direction: column;
+    gap: 1.3rem;
+}
+
+.gt-day-card {
+    background-color: $gt-surface;
+    border: 1px solid $gt-border;
+    border-radius: 12px;
+    padding: 1.15rem 1.25rem;
+}
+
+.gt-day-banner-img {
+    height: 175px;
+    border-radius: 10px;
+    overflow: hidden;
+    background-color: $gt-surface-soft;
+    img { width: 100%; height: 100%; object-fit: cover; display: block; }
+}
+
+.gt-attractions-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.85rem;
+}
+
+.gt-attraction-card {
+    position: relative;
+    aspect-ratio: 4 / 3;
+    border-radius: 10px;
+    overflow: hidden;
+    img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .gt-attraction-scrim {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(180deg, transparent 35%, rgba(20, 16, 12, 0.82) 100%);
+    }
+    .gt-attraction-caption {
+        position: absolute;
+        left: 0.7rem;
+        right: 0.7rem;
+        bottom: 0.65rem;
+        color: #FFFFFF;
+        .gt-att-title { font-size: 0.82rem; font-weight: 600; line-height: 1.2; }
+        .gt-att-meta { font-size: 0.68rem; opacity: 0.85; }
+    }
+}
+
+.gt-sticky-book-card {
+    position: sticky;
+    top: 86px;
+    background-color: $gt-surface;
+    border: 1px solid $gt-border;
+    border-radius: 14px;
+    padding: 1.5rem;
+    box-shadow: 0 12px 32px rgba(35, 31, 27, 0.08);
+}
+
+.gt-inc-pill {
+    font-size: 0.8rem;
+    color: $gt-ink-soft;
+    padding: 0.45rem 0.7rem;
+    border: 1px solid $gt-border;
+    border-radius: 8px;
+    background-color: $gt-canvas;
+    i { color: $gt-accent; width: 16px; }
+}
+
+/* -------------------- Screen 11: Global Calendar Grid -------------------- */
+.gt-global-cal {
+    table-layout: fixed;
+    min-width: 720px;
+    border-color: $gt-border;
+
+    thead th {
+        background-color: $gt-header-bg;
+        color: $gt-ink-soft;
+        font-size: 0.72rem;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-align: center;
+        padding: 0.65rem 0.4rem;
+    }
+
+    tbody td {
+        height: 108px;
+        vertical-align: top;
+        padding: 0.45rem;
+        background-color: $gt-surface;
+
+        &.is-outside { background-color: $gt-canvas; color: #B4AAA0; }
+        &.is-today { box-shadow: inset 0 0 0 2px rgba($gt-accent, 0.45); }
+        &.has-trip { background-color: #FCF9F5; }
+    }
+}
+
+.gt-cal-day-num {
+    font-size: 0.78rem;
+    font-weight: 600;
+    margin-bottom: 0.3rem;
+}
+
+.gt-cal-bar {
+    display: block;
+    padding: 0.22rem 0.45rem;
+    border-radius: 5px;
+    font-size: 0.68rem;
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    color: #FFFFFF !important;
+    transition: opacity 0.14s ease;
+
+    &:hover { opacity: 0.88; }
+}
+
+.gt-cal-tone-1 { background-color: #7C361E; }
+.gt-cal-tone-2 { background-color: #4B6A58; }
+.gt-cal-tone-3 { background-color: #3F5B6B; }
+.gt-cal-tone-4 { background-color: #B4693C; }
+.gt-cal-tone-5 { background-color: #5E4B56; }
+
+/* -------------------- Screen 12: Admin Panel Tabs -------------------- */
+.gt-admin-tabs {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.5rem;
+}
+
+.gt-admin-tab {
+    text-align: center;
+    padding: 0.68rem 0.75rem;
+    border-radius: 10px;
+    background-color: $gt-surface;
+    border: 1px solid $gt-border;
+    color: $gt-ink-soft !important;
+    text-decoration: none;
+    font-size: 0.84rem;
+    font-weight: 600;
+    transition: all 0.15s ease;
+
+    &:hover { border-color: $gt-border-strong; background-color: $gt-surface-soft; }
+    &.active {
+        background-color: $gt-accent;
+        border-color: $gt-accent;
+        color: #FFFFFF !important;
+        box-shadow: 0 4px 12px rgba($gt-accent, 0.2);
+    }
+}
+
+@media (max-width: 992px) {
+    .gt-bento-gallery { grid-template-columns: 1fr; height: auto; }
+    .gt-bento-main { height: 260px; }
+    .gt-bento-side { grid-template-columns: repeat(4, 1fr); grid-template-rows: 90px; }
+    .gt-footer-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem; }
+    .gt-admin-tabs { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (max-width: 640px) {
+    .gt-dark-footer { padding: 1.5rem 1.25rem 1.1rem; }
+    .gt-footer-grid { grid-template-columns: 1fr; gap: 1.25rem; }
+    .gt-trip-info-grid { grid-template-columns: 1fr; }
+    .gt-attractions-grid { grid-template-columns: repeat(2, 1fr); }
+    .gt-admin-tabs { grid-template-columns: 1fr; }
+}
+
+/* ==========================================================================
+   Events / Discover Your Next Adventure Catalog (/adventures)
+   ========================================================================== */
+
+.gt-events-hero {
+    border-radius: 14px;
+    background:
+        radial-gradient(circle at 88% 20%, rgba(255, 255, 255, 0.14), transparent 36%),
+        repeating-radial-gradient(circle at 12% 110%, rgba(255, 255, 255, 0.045) 0, rgba(255, 255, 255, 0.045) 1px, transparent 1px, transparent 28px),
+        linear-gradient(125deg, #8F3718 0%, #7C361E 55%, #5C2615 100%);
+    color: #FFFFFF;
+    padding: 2.1rem 2.35rem;
+    box-shadow: 0 8px 24px rgba(92, 38, 21, 0.16);
+}
+
+.gt-events-layout {
+    display: grid;
+    grid-template-columns: 248px 1fr;
+    gap: 1.35rem;
+    align-items: start;
+}
+
+.gt-events-sidebar {
+    position: sticky;
+    top: 86px;
+    background-color: $gt-surface;
+    border: 1px solid $gt-border;
+    border-radius: 12px;
+    padding: 1.15rem 1.2rem;
+}
+
+.gt-filter-group {
+    padding-bottom: 0.9rem;
+    margin-bottom: 0.9rem;
+    border-bottom: 1px solid $gt-border;
+}
+
+.gt-filter-heading {
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: $gt-muted;
+    margin-bottom: 0.5rem;
+}
+
+.gt-filter-opt {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.81rem;
+    color: $gt-ink-soft;
+    cursor: pointer;
+    padding: 0.14rem 0;
+
+    input[type="radio"],
+    input[type="checkbox"] {
+        accent-color: $gt-accent;
+        cursor: pointer;
+    }
+
+    &:hover {
+        color: $gt-ink;
+    }
+}
+
+.gt-events-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.05rem;
+}
+
+.gt-event-card {
+    display: flex;
+    flex-direction: column;
+    background-color: $gt-surface;
+    border: 1px solid $gt-border;
+    border-radius: 12px;
+    overflow: hidden;
+    transition: transform 0.16s ease, box-shadow 0.18s ease, border-color 0.16s ease;
+
+    &:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 12px 26px rgba(35, 31, 27, 0.08);
+        border-color: $gt-border-strong;
+    }
+}
+
+.gt-event-img-wrap {
+    display: block;
+    aspect-ratio: 16 / 10.5;
+    overflow: hidden;
+    background-color: $gt-surface-soft;
+
+    img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 0.35s ease;
+    }
+}
+
+.gt-event-card:hover .gt-event-img-wrap img {
+    transform: scale(1.04);
+}
+
+.gt-event-body {
+    padding: 0.88rem 0.95rem 0.95rem;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+}
+
+.gt-event-meta {
+    font-size: 0.72rem;
+    color: $gt-muted;
+    font-weight: 500;
+}
+
+.gt-event-title {
+    font-size: 0.96rem;
+    font-weight: 700;
+    color: $gt-ink;
+    line-height: 1.24;
+    margin: 0 0 0.2rem;
+}
+
+.gt-event-tagline {
+    font-size: 0.75rem;
+    color: $gt-muted;
+    margin: 0;
+    line-height: 1.35;
+}
+
+.gt-micro-lbl {
+    font-size: 0.62rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: $gt-muted;
+}
+
+.gt-event-price {
+    font-family: $gt-font-serif;
+    font-size: 1.38rem;
+    font-weight: 600;
+    color: $gt-accent;
+    line-height: 1.1;
+}
+
+.gt-diff-bars {
+    display: inline-flex;
+    align-items: flex-end;
+    gap: 2px;
+    height: 14px;
+}
+
+.gt-diff-bar {
+    width: 6px;
+    border-radius: 2px;
+    background-color: $gt-border;
+
+    &:nth-child(1) { height: 5px; }
+    &:nth-child(2) { height: 7px; }
+    &:nth-child(3) { height: 9px; }
+    &:nth-child(4) { height: 11px; }
+    &:nth-child(5) { height: 14px; }
+
+    &.is-on {
+        background-color: $gt-accent;
+    }
+}
+
+.gt-event-months {
+    font-size: 0.68rem;
+    font-weight: 500;
+    color: $gt-muted;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    margin-top: 0.25rem;
+    margin-bottom: 0.4rem;
+}
+
+.gt-event-dates {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.28rem;
+    margin-bottom: 0.75rem;
+}
+
+.gt-ev-date-dot {
+    width: 24px;
+    height: 24px;
+    border-radius: 999px;
+    border: 1px solid $gt-border;
+    background-color: $gt-canvas;
+    color: $gt-ink-soft;
+    font-size: 0.68rem;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    &.is-first {
+        background-color: $gt-accent;
+        border-color: $gt-accent;
+        color: #FFFFFF;
+    }
+}
+
+.gt-event-actions {
+    display: flex;
+    gap: 0.45rem;
+    padding-top: 0.6rem;
+    border-top: 1px solid #EFE8E0;
+
+    .btn {
+        font-size: 0.74rem;
+        padding: 0.36rem 0.5rem;
+    }
+}
+
+@media (max-width: 1120px) {
+    .gt-events-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 820px) {
+    .gt-events-layout {
+        grid-template-columns: 1fr;
+    }
+
+    .gt-events-sidebar {
+        position: static;
+    }
+
+    .gt-events-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .gt-events-hero {
+        padding: 1.45rem 1.25rem;
+    }
 }

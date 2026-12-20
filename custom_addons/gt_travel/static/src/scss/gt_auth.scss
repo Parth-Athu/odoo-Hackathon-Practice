@@ -1,0 +1,583 @@
+$gt-auth-canvas: #FAF7F2;
+$gt-auth-header: #F3EDE6;
+$gt-auth-accent: #7C361E;
+$gt-auth-accent-dark: #602815;
+$gt-auth-accent-soft: #F5EAE4;
+$gt-auth-border: #E2D9CE;
+$gt-auth-ink: #231F1B;
+$gt-auth-muted: #7A7066;
+
+$gt-auth-serif: "Cormorant Garamond", "Instrument Serif", Georgia, "Times New Roman", serif;
+$gt-auth-sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+
+body:has(.gt-auth-split) > #wrapwrap > header,
+body:has(.gt-auth-split) > #wrapwrap > footer {
+    display: none !important;
+}
+
+/* -------------------- Full-Bleed Split Layout -------------------- */
+.gt-auth-split {
+    display: grid;
+    grid-template-columns: minmax(420px, 1.08fr) minmax(420px, 1fr);
+    min-height: 100vh;
+    width: 100%;
+    background-color: $gt-auth-canvas;
+    color: $gt-auth-ink;
+    font-family: $gt-auth-sans;
+    overflow-x: hidden;
+}
+
+/* -------------------- Left Cinematic Travel Showcase -------------------- */
+.gt-auth-visual {
+    position: relative;
+    overflow: hidden;
+    background-color: #211C18;
+    min-height: 100vh;
+    display: flex;
+}
+
+.gt-auth-visual-img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    transform: scale(1.02);
+}
+
+.gt-auth-visual-scrim {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+        180deg,
+        rgba(20, 16, 12, 0.56) 0%,
+        rgba(20, 16, 12, 0.24) 38%,
+        rgba(18, 14, 11, 0.88) 100%
+    );
+}
+
+.gt-auth-visual-inner {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    padding: 2.35rem 2.75rem 2.5rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    color: #FFFFFF;
+}
+
+.gt-auth-visual-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.8rem;
+    text-decoration: none;
+    color: #FFFFFF;
+    width: fit-content;
+
+    &:hover {
+        color: #FFFFFF;
+        opacity: 0.92;
+    }
+}
+
+.gt-auth-visual-mark {
+    width: 44px;
+    height: 44px;
+    border-radius: 999px;
+    background-color: rgba(255, 255, 255, 0.16);
+    border: 1px solid rgba(255, 255, 255, 0.34);
+    backdrop-filter: blur(8px);
+    color: #FFFFFF;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.gt-visual-wordmark {
+    font-family: $gt-auth-serif;
+    font-size: 1.75rem;
+    font-weight: 500;
+    line-height: 1;
+    letter-spacing: -0.015em;
+}
+
+.gt-visual-tagline {
+    font-size: 0.72rem;
+    color: rgba(255, 255, 255, 0.78);
+    letter-spacing: 0.04em;
+    margin-top: 0.18rem;
+}
+
+.gt-auth-visual-copy {
+    max-width: 540px;
+}
+
+.gt-visual-eyebrow {
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: rgba(255, 232, 214, 0.92);
+    margin-bottom: 0.55rem;
+}
+
+.gt-visual-headline {
+    font-family: $gt-auth-serif;
+    font-size: clamp(2.15rem, 3.3vw, 3.1rem);
+    font-weight: 500;
+    line-height: 1.08;
+    letter-spacing: -0.02em;
+    color: #FFFFFF;
+    margin-bottom: 0.75rem;
+}
+
+.gt-visual-sub {
+    font-size: 0.92rem;
+    line-height: 1.55;
+    color: rgba(255, 255, 255, 0.84);
+    margin-bottom: 1.25rem;
+}
+
+.gt-visual-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 1.45rem;
+
+    span {
+        padding: 0.34rem 0.78rem;
+        border-radius: 999px;
+        background-color: rgba(255, 255, 255, 0.14);
+        border: 1px solid rgba(255, 255, 255, 0.24);
+        backdrop-filter: blur(6px);
+        font-size: 0.75rem;
+        font-weight: 500;
+        color: #FFFFFF;
+    }
+}
+
+.gt-visual-thumbs {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.6rem;
+}
+
+.gt-vthumb {
+    position: relative;
+    aspect-ratio: 4 / 3;
+    border-radius: 9px;
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+
+    img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+    }
+
+    span {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        padding: 0.25rem 0.45rem;
+        font-size: 0.66rem;
+        font-weight: 600;
+        color: #FFFFFF;
+        background: linear-gradient(180deg, transparent, rgba(16, 12, 9, 0.82));
+    }
+}
+
+/* -------------------- Right Form Panel -------------------- */
+.gt-auth-form-pane {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem 2rem 1.5rem;
+    background:
+        radial-gradient(circle at 92% 8%, rgba(124, 54, 30, 0.06), transparent 36%),
+        $gt-auth-canvas;
+}
+
+.gt-auth-mobile-brand {
+    display: none;
+    align-items: center;
+    gap: 0.6rem;
+    font-size: 1.7rem;
+    color: $gt-auth-ink;
+    margin-bottom: 1.15rem;
+}
+
+.gt-auth-brand-mark {
+    width: 38px;
+    height: 38px;
+    border-radius: 999px;
+    background-color: $gt-auth-header;
+    border: 1px solid $gt-auth-border;
+    color: $gt-auth-accent;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.gt-auth-card {
+    width: 100%;
+    background-color: #FFFFFF;
+    border: 1px solid $gt-auth-border;
+    border-radius: 16px;
+    padding: 1.85rem 2rem;
+    box-shadow: 0 22px 54px rgba(35, 31, 27, 0.08);
+}
+
+.gt-auth-card-login {
+    max-width: 440px;
+}
+
+.gt-auth-card-register {
+    max-width: 580px;
+    padding: 1.6rem 1.85rem;
+}
+
+.gt-auth-tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.3rem;
+    padding: 0.25rem;
+    background-color: $gt-auth-header;
+    border: 1px solid $gt-auth-border;
+    border-radius: 10px;
+    margin-bottom: 1.35rem;
+}
+
+.gt-auth-tab {
+    text-align: center;
+    padding: 0.45rem 0.75rem;
+    border-radius: 7px;
+    font-size: 0.84rem;
+    font-weight: 500;
+    color: $gt-auth-muted;
+    text-decoration: none;
+    transition: all 0.15s ease;
+
+    &:hover { color: $gt-auth-ink; }
+    &.active {
+        background-color: #FFFFFF;
+        color: $gt-auth-accent;
+        font-weight: 600;
+        box-shadow: 0 2px 6px rgba(35, 31, 27, 0.08);
+    }
+}
+
+.gt-login-head,
+.gt-reg-head {
+    display: flex;
+    align-items: center;
+    gap: 0.95rem;
+    margin-bottom: 1.25rem;
+}
+
+.gt-auth-title {
+    font-family: $gt-auth-serif;
+    font-size: 1.95rem;
+    font-weight: 500;
+    color: $gt-auth-ink;
+    line-height: 1.05;
+    margin: 0 0 0.15rem;
+}
+
+.gt-auth-subtitle {
+    font-size: 0.82rem;
+    color: $gt-auth-muted;
+}
+
+.gt-photo-circle {
+    border-radius: 999px;
+    border: 1.5px dashed $gt-auth-border;
+    background-color: $gt-auth-canvas;
+    color: $gt-auth-muted;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    flex-shrink: 0;
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.gt-photo-circle-sm {
+    width: 56px;
+    height: 56px;
+    font-size: 1.2rem;
+    border-style: solid;
+    border-color: $gt-auth-border;
+    background-color: $gt-auth-accent-soft;
+    color: $gt-auth-accent;
+}
+
+.gt-photo-circle-md {
+    width: 68px;
+    height: 68px;
+    font-size: 0.72rem;
+    font-weight: 500;
+}
+
+.gt-photo-circle.is-clickable {
+    cursor: pointer;
+    &:hover {
+        border-color: $gt-auth-accent;
+        background-color: $gt-auth-accent-soft;
+        color: $gt-auth-accent;
+    }
+}
+
+.gt-photo-circle.is-avatar-active {
+    border-style: solid;
+    border-color: transparent;
+    color: #FFFFFF;
+    font-family: $gt-auth-serif;
+    font-size: 1.7rem;
+    font-weight: 600;
+}
+
+.gt-photo-circle img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* Inputs with crisp leading icons */
+.gt-input-icon-wrap {
+    position: relative;
+
+    .gt-input-icon {
+        position: absolute;
+        left: 0.9rem;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #9A8F84;
+        font-size: 0.88rem;
+        pointer-events: none;
+    }
+}
+
+.gt-auth-input {
+    border-color: $gt-auth-border;
+    border-radius: 9px;
+    padding: 0.58rem 0.85rem;
+    font-size: 0.9rem;
+    color: $gt-auth-ink;
+    background-color: #FFFFFF;
+
+    &.has-icon {
+        padding-left: 2.35rem;
+    }
+
+    &:focus {
+        border-color: rgba($gt-auth-accent, 0.65);
+        box-shadow: 0 0 0 0.2rem rgba($gt-auth-accent, 0.14);
+    }
+}
+
+.gt-pw-prefix {
+    background-color: $gt-auth-canvas;
+    border-color: $gt-auth-border;
+    color: #9A8F84;
+    border-top-left-radius: 9px;
+    border-bottom-left-radius: 9px;
+    padding-left: 0.85rem;
+    padding-right: 0.75rem;
+}
+
+.gt-auth-input-pw {
+    border-left: 0;
+}
+
+.gt-auth-toggle-pw {
+    border-color: $gt-auth-border;
+    color: $gt-auth-muted;
+    font-size: 0.78rem;
+    font-weight: 500;
+    background-color: $gt-auth-canvas;
+
+    &:hover {
+        background-color: $gt-auth-header;
+        color: $gt-auth-ink;
+    }
+}
+
+.gt-auth-submit {
+    background-color: $gt-auth-accent;
+    border-color: $gt-auth-accent;
+    color: #FFFFFF;
+    font-weight: 600;
+    font-size: 0.9rem;
+    padding: 0.68rem 1.5rem;
+    border-radius: 9px;
+    box-shadow: 0 6px 16px rgba($gt-auth-accent, 0.22);
+    transition: all 0.15s ease;
+
+    &:hover, &:focus {
+        background-color: $gt-auth-accent-dark;
+        border-color: $gt-auth-accent-dark;
+        color: #FFFFFF;
+        transform: translateY(-1px);
+        box-shadow: 0 10px 20px rgba($gt-auth-accent, 0.28);
+    }
+}
+
+.gt-auth-link {
+    color: $gt-auth-accent;
+    text-decoration: none;
+    font-weight: 500;
+    background: none;
+    border: none;
+    padding: 0;
+
+    &:hover {
+        color: $gt-auth-accent-dark;
+        text-decoration: underline;
+    }
+}
+
+/* Quick Login Divider & Account Cards */
+.gt-quick-box {
+    margin-top: 1.25rem;
+}
+
+.gt-quick-divider {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: $gt-auth-muted;
+    margin-bottom: 0.75rem;
+
+    &::before,
+    &::after {
+        content: "";
+        flex: 1;
+        height: 1px;
+        background-color: $gt-auth-border;
+    }
+}
+
+.gt-quick-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.gt-quick-btn {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.58rem 0.78rem;
+    border: 1px solid $gt-auth-border;
+    border-radius: 10px;
+    background-color: $gt-auth-canvas;
+    text-align: left;
+    transition: all 0.15s ease;
+
+    &:hover {
+        border-color: rgba($gt-auth-accent, 0.45);
+        background-color: #FFFFFF;
+        box-shadow: 0 4px 12px rgba(35, 31, 27, 0.06);
+    }
+
+    &.active {
+        border-color: $gt-auth-accent;
+        background-color: $gt-auth-accent-soft;
+        box-shadow: 0 0 0 2px rgba($gt-auth-accent, 0.14);
+    }
+}
+
+.gt-quick-avatar {
+    width: 36px;
+    height: 36px;
+    border-radius: 999px;
+    color: #FFFFFF;
+    font-weight: 600;
+    font-size: 0.92rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.gt-role-pill {
+    padding: 0.18rem 0.55rem;
+    border-radius: 999px;
+    background-color: #FFFFFF;
+    border: 1px solid $gt-auth-border;
+    font-size: 0.68rem;
+    font-weight: 600;
+    color: $gt-auth-muted;
+    white-space: nowrap;
+}
+
+.gt-pw-meter {
+    height: 5px;
+    background-color: $gt-auth-header;
+    border-radius: 999px;
+    overflow: hidden;
+}
+
+.gt-pw-meter-bar {
+    height: 100%;
+    width: 0%;
+    transition: width 0.2s ease, background-color 0.2s ease;
+}
+
+.gt-pw-rules {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.2rem 0.85rem;
+    font-size: 0.72rem;
+    color: $gt-auth-muted;
+
+    .ok {
+        color: #4B6A58;
+        font-weight: 600;
+    }
+}
+
+.gt-auth-footer-note {
+    margin-top: 1.25rem;
+    font-size: 0.74rem;
+    color: #9A8F84;
+}
+
+/* -------------------- Responsive -------------------- */
+@media (max-width: 960px) {
+    .gt-auth-split {
+        grid-template-columns: 1fr;
+    }
+
+    .gt-auth-visual {
+        display: none;
+    }
+
+    .gt-auth-mobile-brand {
+        display: inline-flex;
+    }
+
+    .gt-auth-form-pane {
+        padding: 1.5rem 1rem 2rem;
+        justify-content: flex-start;
+    }
+}
+
+@media (max-width: 575.98px) {
+    .gt-auth-card,
+    .gt-auth-card-register {
+        padding: 1.35rem 1.2rem;
+    }
+}

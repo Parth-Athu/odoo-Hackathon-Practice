@@ -1,0 +1,335 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Split-Screen Editorial Auth Layout -->
+    <template id="gt_auth_layout" name="GlobalTrotter Auth Layout">
+        <t t-call="web.frontend_layout">
+            <t t-set="no_header" t-value="True"/>
+            <t t-set="no_footer" t-value="True"/>
+            <t t-set="title" t-value="auth_title or 'GlobalTrotter'"/>
+            <div class="gt-auth-split">
+                <!-- Left Cinematic Travel Showcase Panel -->
+                <aside class="gt-auth-visual" aria-label="GlobalTrotter showcase">
+                    <img t-att-src="auth_bg_image or '/gt_travel/static/src/img/hero_dolomites.jpg'" alt="Scenic travel landscape" class="gt-auth-visual-img"/>
+                    <div class="gt-auth-visual-scrim"/>
+
+                    <div class="gt-auth-visual-inner">
+                        <a href="/web/login" class="gt-auth-visual-brand">
+                            <span class="gt-auth-visual-mark" aria-hidden="true">
+                                <i class="fa fa-compass fa-lg"/>
+                            </span>
+                            <div>
+                                <div class="gt-visual-wordmark">GlobalTrotter</div>
+                                <div class="gt-visual-tagline">Field Journal &amp; Trip Planner</div>
+                            </div>
+                        </a>
+
+                        <div class="gt-auth-visual-copy">
+                            <div class="gt-visual-eyebrow" t-out="auth_eyebrow or 'Curated Routes · India &amp; World'"/>
+                            <h2 class="gt-visual-headline" t-out="auth_headline or 'Every unforgettable route begins with a single pinned stop.'"/>
+                            <p class="gt-visual-sub" t-out="auth_subcopy or 'Auto-build multi-section itineraries across 5 India and 5 World destinations, track live FX budgets, and share stories with fellow travelers.'"/>
+
+                            <div class="gt-visual-chips">
+                                <span><i class="fa fa-map-o me-1"/>10 Auto-Itineraries</span>
+                                <span><i class="fa fa-line-chart me-1"/>Live FX &amp; Budgets</span>
+                                <span><i class="fa fa-users me-1"/>Community Notes</span>
+                            </div>
+
+                            <!-- Mini Preview Strip -->
+                            <div class="gt-visual-thumbs" aria-hidden="true">
+                                <div class="gt-vthumb">
+                                    <img src="/gt_travel/static/src/img/india_rajasthan.jpg" alt="Jaipur &amp; Udaipur"/>
+                                    <span>Rajasthan</span>
+                                </div>
+                                <div class="gt-vthumb">
+                                    <img src="/gt_travel/static/src/img/india_ladakh.jpg" alt="Leh &amp; Ladakh"/>
+                                    <span>Ladakh</span>
+                                </div>
+                                <div class="gt-vthumb">
+                                    <img src="/gt_travel/static/src/img/region_kansai.jpg" alt="Kansai, Japan"/>
+                                    <span>Kyoto</span>
+                                </div>
+                                <div class="gt-vthumb">
+                                    <img src="/gt_travel/static/src/img/region_lofoten.jpg" alt="Lofoten, Norway"/>
+                                    <span>Lofoten</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </aside>
+
+                <!-- Right Warm Parchment Form Panel -->
+                <main class="gt-auth-form-pane">
+                    <div class="gt-auth-mobile-brand">
+                        <span class="gt-auth-brand-mark" aria-hidden="true">
+                            <i class="fa fa-compass fa-lg"/>
+                        </span>
+                        <span class="gt-serif">GlobalTrotter</span>
+                    </div>
+                    <t t-out="0"/>
+                    <div class="gt-auth-footer-note">
+                        &#169; 2026 GlobalTrotter · Calm multi-stop trip planning
+                    </div>
+                </main>
+            </div>
+        </t>
+    </template>
+
+    <!-- Screen 1: Login + Quick Login -->
+    <template id="page_login" name="GlobalTrotter Login">
+        <t t-call="gt_travel.gt_auth_layout">
+            <t t-set="auth_title" t-value="'Login - GlobalTrotter'"/>
+            <t t-set="auth_bg_image" t-value="'/gt_travel/static/src/img/hero_dolomites.jpg'"/>
+            <t t-set="auth_eyebrow" t-value="'Autumn Dispatch · Field Journal'"/>
+            <t t-set="auth_headline" t-value="'Map your next multi-stop journey.'"/>
+            <t t-set="auth_subcopy" t-value="'Plan routes across India and the world with automatic day-by-day itineraries, live weather caching, and budget tracking.'"/>
+
+            <div class="gt-auth-card gt-auth-card-login">
+                <div class="gt-auth-tabs" role="tablist">
+                    <a href="/web/login" class="gt-auth-tab active">Login</a>
+                    <a t-if="signup_enabled" t-attf-href="/web/signup#{'?redirect=' + redirect if redirect else ''}" class="gt-auth-tab">Register</a>
+                    <span t-else="" class="gt-auth-tab opacity-50" title="Enable Free sign up in settings">Invite Only</span>
+                </div>
+
+                <!-- Refined Header + Compact Avatar Row -->
+                <div class="gt-login-head">
+                    <div id="gt-login-avatar" class="gt-photo-circle gt-photo-circle-sm">
+                        <i class="fa fa-user" aria-hidden="true"/>
+                    </div>
+                    <div class="min-w-0">
+                        <h1 class="gt-auth-title">Welcome back</h1>
+                        <div id="gt-login-caption" class="gt-auth-subtitle">Sign in to continue to your planner</div>
+                    </div>
+                </div>
+
+                <div t-if="error" class="alert alert-danger py-2 small" role="alert" t-out="error"/>
+                <div t-if="message" class="alert alert-success py-2 small" role="status" t-out="message"/>
+
+                <form action="/web/login" method="post" class="gt-auth-form">
+                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                    <input type="hidden" name="type" value="password"/>
+                    <input type="hidden" name="redirect" t-att-value="redirect or ''"/>
+                    <input t-if="db" type="hidden" name="db" t-att-value="db"/>
+
+                    <div class="mb-3">
+                        <label for="gt_login_email" class="form-label small fw-semibold mb-1">Email or Username</label>
+                        <div class="gt-input-icon-wrap">
+                            <i class="fa fa-envelope-o gt-input-icon" aria-hidden="true"/>
+                            <input id="gt_login_email" name="login" type="text" autocomplete="username" autofocus="autofocus" required="required" class="form-control gt-auth-input has-icon" placeholder="you@example.com" t-att-value="login or ''"/>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <label for="gt_login_password" class="form-label small fw-semibold mb-0">Password</label>
+                            <a t-if="reset_password_enabled" t-attf-href="/web/reset_password#{'?redirect=' + redirect if redirect else ''}" class="small gt-auth-link">Forgot password?</a>
+                        </div>
+                        <div class="input-group gt-input-icon-group">
+                            <span class="input-group-text gt-pw-prefix"><i class="fa fa-lock" aria-hidden="true"/></span>
+                            <input id="gt_login_password" name="password" type="password" autocomplete="current-password" required="required" class="form-control gt-auth-input gt-auth-input-pw" placeholder="Enter your password"/>
+                            <button type="button" class="btn btn-outline-secondary gt-auth-toggle-pw" data-gt-toggle-pw="gt_login_password" aria-pressed="false">Show</button>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn gt-auth-submit w-100 mt-1" data-loading-label="Signing in...">
+                        Sign in to GlobalTrotter
+                    </button>
+                </form>
+
+                <div t-if="signup_enabled" class="text-center small text-muted mt-3">
+                    Don't have an account?
+                    <a t-attf-href="/web/signup#{'?redirect=' + redirect if redirect else ''}" class="gt-auth-link ms-1">Sign up</a>
+                </div>
+
+                <!-- Quick Login Switcher -->
+                <div t-if="quick_users" class="gt-quick-box">
+                    <div class="gt-quick-divider">
+                        <span>Quick login</span>
+                    </div>
+                    <div class="gt-quick-list">
+                        <t t-foreach="quick_users" t-as="qu">
+                            <button type="button" class="gt-quick-btn"
+                                    t-att-data-gt-quick-login="qu['login']"
+                                    t-att-data-gt-quick-name="qu['name']"
+                                    t-att-data-gt-quick-initial="qu['initial']"
+                                    t-att-data-gt-quick-bg="qu['bg']">
+                                <span class="gt-quick-avatar" t-attf-style="background-color: #{qu['bg']};" t-out="qu['initial']"/>
+                                <span class="flex-grow-1 overflow-hidden">
+                                    <span class="d-block fw-semibold small text-dark text-truncate" t-out="qu['name']"/>
+                                    <span class="d-block text-muted text-truncate" style="font-size: 0.74rem;" t-out="qu['login']"/>
+                                </span>
+                                <span class="gt-role-pill" t-out="qu['role_label']"/>
+                            </button>
+                        </t>
+                    </div>
+                    <div class="text-center mt-2">
+                        <button type="button" id="gt-use-another-user" class="gt-auth-link small">Use another account</button>
+                    </div>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <!-- Screen 2: Registration -->
+    <template id="page_signup" name="GlobalTrotter Register">
+        <t t-call="gt_travel.gt_auth_layout">
+            <t t-set="auth_title" t-value="'Register - GlobalTrotter'"/>
+            <t t-set="auth_bg_image" t-value="'/gt_travel/static/src/img/india_rajasthan.jpg'"/>
+            <t t-set="auth_eyebrow" t-value="'Start Your Atlas · Free Account'"/>
+            <t t-set="auth_headline" t-value="'Build calm itineraries across India &amp; the world.'"/>
+            <t t-set="auth_subcopy" t-value="'Create your traveler profile to unlock instant 3-section itineraries, live FX conversion, calendar timelines, and community stories.'"/>
+            <t t-set="f" t-value="form or {}"/>
+
+            <div class="gt-auth-card gt-auth-card-register">
+                <div class="gt-auth-tabs" role="tablist">
+                    <a t-attf-href="/web/login#{'?redirect=' + redirect if redirect else ''}" class="gt-auth-tab">Login</a>
+                    <a href="/web/signup" class="gt-auth-tab active">Register</a>
+                </div>
+
+                <div t-if="error" class="alert alert-danger py-2 small" role="alert" t-out="error"/>
+                <div t-if="message" class="alert alert-success py-2 small" role="status" t-out="message"/>
+
+                <form action="/web/signup" method="post" enctype="multipart/form-data" class="gt-auth-form">
+                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                    <input type="hidden" name="token" t-att-value="token or ''"/>
+                    <input type="hidden" name="redirect" t-att-value="redirect or ''"/>
+
+                    <t t-if="only_passwords">
+                        <input type="hidden" name="login" t-att-value="login or ''"/>
+                        <div class="mb-3">
+                            <h1 class="gt-auth-title">Set your new password</h1>
+                            <p class="gt-auth-subtitle mb-0">Account: <strong t-out="login"/></p>
+                        </div>
+                    </t>
+                    <t t-else="">
+                        <!-- Compact Horizontal Photo Uploader + Heading -->
+                        <div class="gt-reg-head mb-3">
+                            <input id="gt_reg_photo" name="photo" type="file" accept="image/png,image/jpeg,image/webp" class="d-none"/>
+                            <label for="gt_reg_photo" id="gt-reg-photo-circle" class="gt-photo-circle gt-photo-circle-md is-clickable" title="Click to upload photo">
+                                <i class="fa fa-camera mb-1" aria-hidden="true"/>
+                                <span style="font-size: 0.68rem;">Photo</span>
+                            </label>
+                            <div>
+                                <h1 class="gt-auth-title">Create your account</h1>
+                                <div class="gt-auth-subtitle">Upload a profile photo (PNG/JPG/WEBP, max 2 MB)</div>
+                                <div id="gt-photo-error" class="small text-danger mt-1"/>
+                            </div>
+                        </div>
+
+                        <div class="row g-2">
+                            <div class="col-md-6">
+                                <label for="gt_reg_first" class="form-label small fw-semibold mb-1">First Name</label>
+                                <input id="gt_reg_first" name="first_name" type="text" maxlength="40" required="required" autocomplete="given-name" class="form-control gt-auth-input" placeholder="First Name" t-att-value="f.get('first_name', '')"/>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="gt_reg_last" class="form-label small fw-semibold mb-1">Last Name</label>
+                                <input id="gt_reg_last" name="last_name" type="text" maxlength="40" required="required" autocomplete="family-name" class="form-control gt-auth-input" placeholder="Last Name" t-att-value="f.get('last_name', '')"/>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label for="gt_reg_email" class="form-label small fw-semibold mb-1">Email Address</label>
+                                <input id="gt_reg_email" name="login" type="email" maxlength="120" required="required" autocomplete="email" class="form-control gt-auth-input" placeholder="you@example.com" t-att-value="f.get('login', login or '')"/>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="gt_reg_phone" class="form-label small fw-semibold mb-1">Phone Number</label>
+                                <input id="gt_reg_phone" name="phone" type="tel" maxlength="30" autocomplete="tel" class="form-control gt-auth-input" placeholder="+91 98765 43210" t-att-value="f.get('phone', '')"/>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label for="gt_reg_city" class="form-label small fw-semibold mb-1">City</label>
+                                <input id="gt_reg_city" name="city" type="text" maxlength="80" autocomplete="address-level2" class="form-control gt-auth-input" placeholder="City" t-att-value="f.get('city', '')"/>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="gt_reg_country" class="form-label small fw-semibold mb-1">Country</label>
+                                <select id="gt_reg_country" name="country_id" class="form-select gt-auth-input">
+                                    <option value="">Select Country</option>
+                                    <t t-foreach="countries or []" t-as="country">
+                                        <option t-att-value="country.id" t-att-selected="'selected' if str(country.id) == str(f.get('country_id', '')) else None" t-out="country.name"/>
+                                    </t>
+                                </select>
+                            </div>
+
+                            <div class="col-12">
+                                <label for="gt_reg_bio" class="form-label small fw-semibold mb-1">Travel Bio / Interests</label>
+                                <textarea id="gt_reg_bio" name="gt_bio" rows="2" maxlength="1000" class="form-control gt-auth-input" placeholder="Mountains, coastal trains, food markets, heritage architecture..."><t t-out="f.get('gt_bio', '')"/></textarea>
+                            </div>
+                        </div>
+                    </t>
+
+                    <div class="row g-2 mt-1">
+                        <div class="col-md-6">
+                            <label for="gt_signup_password" class="form-label small fw-semibold mb-1">Password</label>
+                            <div class="input-group">
+                                <input id="gt_signup_password" name="password" type="password" minlength="8" autocomplete="new-password" required="required" class="form-control gt-auth-input" placeholder="Create password"/>
+                                <button type="button" class="btn btn-outline-secondary gt-auth-toggle-pw" data-gt-toggle-pw="gt_signup_password" aria-pressed="false">Show</button>
+                            </div>
+                            <div class="gt-pw-meter mt-2">
+                                <div id="gt-pw-bar" class="gt-pw-meter-bar"/>
+                            </div>
+                            <div class="gt-pw-rules mt-1">
+                                <span id="gt-rule-len">&#8226; 8+ chars</span>
+                                <span id="gt-rule-upper">&#8226; Uppercase</span>
+                                <span id="gt-rule-lower">&#8226; Lowercase</span>
+                                <span id="gt-rule-num">&#8226; Number</span>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <label for="gt_signup_confirm" class="form-label small fw-semibold mb-1">Confirm Password</label>
+                            <div class="input-group">
+                                <input id="gt_signup_confirm" name="confirm_password" type="password" minlength="8" autocomplete="new-password" required="required" class="form-control gt-auth-input" placeholder="Confirm password"/>
+                                <button type="button" class="btn btn-outline-secondary gt-auth-toggle-pw" data-gt-toggle-pw="gt_signup_confirm" aria-pressed="false">Show</button>
+                            </div>
+                            <div id="gt-pw-match" class="small mt-1"/>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn gt-auth-submit w-100 mt-3" data-loading-label="Creating account...">
+                        <t t-if="only_passwords">Update Password</t>
+                        <t t-else="">Create My Account</t>
+                    </button>
+                </form>
+
+                <div class="text-center small text-muted mt-3">
+                    Already registered?
+                    <a t-attf-href="/web/login#{'?redirect=' + redirect if redirect else ''}" class="gt-auth-link ms-1">Sign in</a>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <!-- Reset Password -->
+    <template id="page_reset_password" name="GlobalTrotter Reset Password">
+        <t t-call="gt_travel.gt_auth_layout">
+            <t t-set="auth_title" t-value="'Reset Password - GlobalTrotter'"/>
+            <t t-set="auth_bg_image" t-value="'/gt_travel/static/src/img/india_ladakh.jpg'"/>
+            <t t-set="auth_eyebrow" t-value="'Account Recovery'"/>
+            <t t-set="auth_headline" t-value="'Back on the trail in moments.'"/>
+            <t t-set="auth_subcopy" t-value="'Enter the email linked to your GlobalTrotter account to receive a password reset link.'"/>
+
+            <div class="gt-auth-card gt-auth-card-login">
+                <h1 class="gt-auth-title mb-1">Reset your password</h1>
+                <p class="gt-auth-subtitle mb-3">Enter your registered email to request a reset link (requires SMTP configured locally).</p>
+
+                <div t-if="error" class="alert alert-danger py-2 small" role="alert" t-out="error"/>
+                <div t-if="message" class="alert alert-success py-2 small" role="status" t-out="message"/>
+
+                <form action="/web/reset_password" method="post" class="gt-auth-form">
+                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                    <input type="hidden" name="token" t-att-value="token or ''"/>
+                    <input type="hidden" name="redirect" t-att-value="redirect or ''"/>
+                    <div class="mb-3">
+                        <label for="gt_reset_email" class="form-label small fw-semibold mb-1">Email Address</label>
+                        <div class="gt-input-icon-wrap">
+                            <i class="fa fa-envelope-o gt-input-icon" aria-hidden="true"/>
+                            <input id="gt_reset_email" name="login" type="email" required="required" autofocus="autofocus" class="form-control gt-auth-input has-icon" placeholder="you@example.com" t-att-value="login or ''"/>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn gt-auth-submit w-100" data-loading-label="Sending...">Send Reset Link</button>
+                </form>
+
+                <div class="text-center small text-muted mt-3">
+                    <a t-attf-href="/web/login#{'?redirect=' + redirect if redirect else ''}" class="gt-auth-link">Back to Login</a>
+                </div>
+            </div>
+        </t>
+    </template>
+</odoo>

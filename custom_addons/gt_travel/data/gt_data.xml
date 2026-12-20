@@ -20,4 +20,11 @@
         <field name="state">code</field>
         <field name="code">model.action_sync_starter_cities()</field>
     </record>
+
+    <!-- Ensure Free Sign Up (b2c) and Forgot Password are enabled on every install/upgrade -->
+    <function model="ir.config_parameter" name="set_param" eval="('auth_signup.invitation_scope', 'b2c')"/>
+    <function model="ir.config_parameter" name="set_param" eval="('auth_signup.reset_password', 'True')"/>
+    <record id="website.default_website" model="website">
+        <field name="auth_signup_uninvited">b2c</field>
+    </record>
 </odoo>

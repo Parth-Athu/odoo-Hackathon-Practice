@@ -3,6 +3,7 @@
     'version': '19.0.1.0.0',
     'category': 'Website/Website',
     'summary': 'Multi-city travel planning, itineraries, budgets, and sharing',
+    'author': 'Parth',
     'depends': ['base', 'web', 'website', 'portal', 'auth_signup'],
     'data': [
         'security/gt_security.xml',
@@ -11,11 +12,16 @@
         'views/backend_views.xml',
         'views/website_templates.xml',
         'views/feature_templates.xml',
+        'views/extra_screens.xml',
+        'views/user_views.xml',
+        'views/auth_templates.xml',
     ],
     'assets': {
         'web.assets_frontend': [
             'gt_travel/static/src/scss/gt_style.scss',
+            'gt_travel/static/src/scss/gt_auth.scss',
             'gt_travel/static/src/js/gt_features.js',
+            'gt_travel/static/src/js/gt_auth.js',
         ],
     },
     'application': True,

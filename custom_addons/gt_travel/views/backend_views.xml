@@ -207,10 +207,106 @@
         <field name="view_mode">list,graph,pivot,form</field>
     </record>
 
-    <!-- Menus (restricted to Admin group for Screen 13) -->
+    <!-- Community Posts -->
+    <record id="view_gt_community_post_list" model="ir.ui.view">
+        <field name="name">gt.community.post.list</field>
+        <field name="model">gt.community.post</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="title"/>
+                <field name="author_display"/>
+                <field name="author_id"/>
+                <field name="destination"/>
+                <field name="region_scope"/>
+                <field name="post_type"/>
+                <field name="rating"/>
+                <field name="helpful_count"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_gt_community_post" model="ir.actions.act_window">
+        <field name="name">Community Posts</field>
+        <field name="res_model">gt.community.post</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <!-- URL Actions linking Odoo Website backend directly to GlobalTrotter pages -->
+    <record id="action_gt_url_analytics" model="ir.actions.act_url">
+        <field name="name">Travel &amp; Website Analytics</field>
+        <field name="url">/analytics</field>
+        <field name="target">self</field>
+    </record>
+    <record id="action_gt_url_discover" model="ir.actions.act_url">
+        <field name="name">Discover (Main Page)</field>
+        <field name="url">/trips/dashboard</field>
+        <field name="target">self</field>
+    </record>
+    <record id="action_gt_url_plan" model="ir.actions.act_url">
+        <field name="name">Plan a New Trip</field>
+        <field name="url">/trips/new</field>
+        <field name="target">self</field>
+    </record>
+    <record id="action_gt_url_trips" model="ir.actions.act_url">
+        <field name="name">My Trips</field>
+        <field name="url">/trips</field>
+        <field name="target">self</field>
+    </record>
+    <record id="action_gt_url_calendar" model="ir.actions.act_url">
+        <field name="name">Calendar View</field>
+        <field name="url">/calendar</field>
+        <field name="target">self</field>
+    </record>
+    <record id="action_gt_url_community" model="ir.actions.act_url">
+        <field name="name">Community Stories</field>
+        <field name="url">/community</field>
+        <field name="target">self</field>
+    </record>
+    <record id="action_gt_url_regions" model="ir.actions.act_url">
+        <field name="name">Explore Regions &amp; Cities</field>
+        <field name="url">/explore/cities</field>
+        <field name="target">self</field>
+    </record>
+    <record id="action_gt_url_activities" model="ir.actions.act_url">
+        <field name="name">Explore Activities</field>
+        <field name="url">/explore/activities</field>
+        <field name="target">self</field>
+    </record>
+    <record id="action_gt_url_events" model="ir.actions.act_url">
+        <field name="name">Adventure Events (19)</field>
+        <field name="url">/adventures</field>
+        <field name="target">self</field>
+    </record>
+    <record id="action_gt_url_admin" model="ir.actions.act_url">
+        <field name="name">Admin Console</field>
+        <field name="url">/admin</field>
+        <field name="target">self</field>
+    </record>
+
+    <!-- Menus (Globe Trotter Admin Root) -->
     <menuitem id="menu_gt_root" name="Globe Trotter" sequence="10" groups="gt_travel.group_gt_admin"/>
     <menuitem id="menu_gt_trips" name="Trips" parent="menu_gt_root" action="action_gt_trip" sequence="10"/>
     <menuitem id="menu_gt_cities" name="Cities" parent="menu_gt_root" action="action_gt_city" sequence="20"/>
     <menuitem id="menu_gt_activities" name="Activities" parent="menu_gt_root" action="action_gt_activity" sequence="30"/>
     <menuitem id="menu_gt_fx_rates" name="FX Rates" parent="menu_gt_root" action="action_gt_fx_rate" sequence="40"/>
+    <menuitem id="menu_gt_community" name="Community Posts" parent="menu_gt_root" action="action_gt_community_post" sequence="50"/>
+    <menuitem id="menu_gt_analytics" name="Analytics" parent="menu_gt_root" action="action_gt_url_analytics" sequence="60"/>
+    <menuitem id="menu_gt_events" name="Adventure Events" parent="menu_gt_root" action="action_gt_url_events" sequence="70"/>
+
+    <!-- Fix Odoo Website > Reporting > Analytics (replaces blank Plausible page) -->
+    <record id="website.menu_website_analytics" model="ir.ui.menu">
+        <field name="action" ref="action_gt_url_analytics"/>
+    </record>
+
+    <!-- Add GlobalTrotter pages inside Odoo Website > Site > Content -->
+    <menuitem id="menu_site_gt_discover" name="GlobalTrotter Discover" parent="website.menu_content" action="action_gt_url_discover" sequence="1"/>
+    <menuitem id="menu_site_gt_events" name="Adventure Events (19)" parent="website.menu_content" action="action_gt_url_events" sequence="2"/>
+    <menuitem id="menu_site_gt_plan" name="Plan a Trip" parent="website.menu_content" action="action_gt_url_plan" sequence="2"/>
+    <menuitem id="menu_site_gt_trips" name="My Trips" parent="website.menu_content" action="action_gt_url_trips" sequence="3"/>
+    <menuitem id="menu_site_gt_calendar" name="Calendar View" parent="website.menu_content" action="action_gt_url_calendar" sequence="4"/>
+    <menuitem id="menu_site_gt_community" name="Community Stories" parent="website.menu_content" action="action_gt_url_community" sequence="5"/>
+    <menuitem id="menu_site_gt_regions" name="Explore Regions" parent="website.menu_content" action="action_gt_url_regions" sequence="6"/>
+    <menuitem id="menu_site_gt_activities" name="Explore Activities" parent="website.menu_content" action="action_gt_url_activities" sequence="7"/>
+    <menuitem id="menu_site_gt_analytics" name="Travel Analytics" parent="website.menu_content" action="action_gt_url_analytics" sequence="8"/>
+    <menuitem id="menu_site_gt_admin" name="Admin Console" parent="website.menu_content" action="action_gt_url_admin" sequence="9" groups="gt_travel.group_gt_admin"/>
 </odoo>

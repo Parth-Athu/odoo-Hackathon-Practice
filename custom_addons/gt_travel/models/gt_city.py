@@ -32,6 +32,24 @@ WMO_WEATHER = {
 }
 
 
+COUNTRY_REGION_MAP = {
+    'IN': 'South Asia', 'NP': 'South Asia', 'LK': 'South Asia', 'BT': 'South Asia',
+    'JP': 'East Asia', 'KR': 'East Asia', 'CN': 'East Asia', 'TW': 'East Asia',
+    'TH': 'Southeast Asia', 'VN': 'Southeast Asia', 'ID': 'Southeast Asia', 'SG': 'Southeast Asia', 'MY': 'Southeast Asia',
+    'AE': 'Middle East', 'OM': 'Middle East', 'JO': 'Middle East', 'TR': 'Middle East',
+    'FR': 'Europe', 'GB': 'Europe', 'DE': 'Europe', 'IT': 'Europe', 'ES': 'Europe', 'PT': 'Europe', 'CH': 'Europe', 'NO': 'Europe', 'IS': 'Europe', 'GR': 'Europe', 'AT': 'Europe', 'NL': 'Europe',
+    'US': 'Americas', 'CA': 'Americas', 'MX': 'Americas', 'BR': 'Americas', 'PE': 'Americas', 'AR': 'Americas',
+    'MA': 'Africa', 'EG': 'Africa', 'ZA': 'Africa', 'KE': 'Africa', 'TZ': 'Africa',
+    'AU': 'Oceania', 'NZ': 'Oceania',
+}
+
+
+def infer_region(country_code, raw_region=''):
+    if raw_region and raw_region.strip():
+        return raw_region.strip()
+    return COUNTRY_REGION_MAP.get((country_code or '').upper(), '')
+
+
 class GtCity(models.Model):
     _name = 'gt.city'
     _description = 'Cached City Catalog'
@@ -136,7 +154,7 @@ class GtCity(models.Model):
                     or item.get('name')
                     or clean_q
                 ).strip()
-                region = (addr.get('state') or addr.get('region') or '').strip()
+                region = infer_region(cc, addr.get('state') or addr.get('region') or '')
                 lat = float(item.get('lat', 0.0))
                 lon = float(item.get('lon', 0.0))
                 ext_id = str(item.get('place_id') or '')

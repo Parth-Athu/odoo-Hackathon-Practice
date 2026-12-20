@@ -1,0 +1,999 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Invincible-inspired Rich Destination Itinerary Page (/destinations/<slug>) -->
+    <template id="page_destination_detail" name="GlobalTrotter Destination Itinerary Showcase">
+        <t t-call="gt_travel.gt_layout">
+            <nav aria-label="breadcrumb" class="mb-3">
+                <ol class="breadcrumb small mb-0">
+                    <li class="breadcrumb-item"><a t-att-href="back_url or '/trips/dashboard'" t-out="back_label or 'Discover'"/></li>
+                    <li class="breadcrumb-item text-capitalize" t-out="place['scope']"/>
+                    <li class="breadcrumb-item active" aria-current="page" t-out="place['title']"/>
+                </ol>
+            </nav>
+
+            <!-- 5-Photo Bento Gallery -->
+            <section class="gt-bento-gallery mb-4">
+                <div class="gt-bento-main">
+                    <img t-att-src="detail['gallery'][0]" t-att-alt="place['title']"/>
+                </div>
+                <div class="gt-bento-side">
+                    <div class="gt-bento-tile" t-foreach="detail['gallery'][1:5]" t-as="gimg">
+                        <img t-att-src="gimg" t-att-alt="place['title']"/>
+                    </div>
+                </div>
+            </section>
+
+            <div class="row g-4 align-items-start">
+                <!-- Left Main Itinerary Content -->
+                <div class="col-lg-8">
+                    <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+                        <div>
+                            <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+                                <span class="gt-section-badge" t-out="'India Route' if place['scope'] == 'india' else 'World Route'"/>
+                                <span class="gt-badge-sync gt-badge-cache" t-out="place['region']"/>
+                            </div>
+                            <h1 class="gt-serif mb-1" style="font-size: 2.6rem; line-height: 1.08;" t-out="place['title']"/>
+                            <p class="small gt-muted mb-0" t-out="place['tagline']"/>
+                        </div>
+                        <input type="hidden" id="gt-dest-share-url" t-att-value="request.httprequest.base_url"/>
+                        <button type="button" class="btn btn-sm btn-outline-secondary" data-copy-target="gt-dest-share-url">
+                            <i class="fa fa-share-alt me-1" aria-hidden="true"/>Share
+                        </button>
+                    </div>
+
+                    <!-- About The Journey -->
+                    <section class="gt-dest-block">
+                        <h2 class="gt-serif h3 mb-2">About the journey</h2>
+                        <p class="small gt-muted mb-0" style="line-height: 1.65;" t-out="detail['about_long']"/>
+                    </section>
+
+                    <!-- Trip Information Strip -->
+                    <section class="gt-dest-block">
+                        <h2 class="gt-serif h3 mb-3">Trip information</h2>
+                        <div class="gt-trip-info-grid">
+                            <div class="gt-info-tile">
+                                <i class="fa fa-calendar-o gt-info-icon" aria-hidden="true"/>
+                                <div>
+                                    <div class="gt-info-lbl">Duration</div>
+                                    <div class="gt-info-val"><t t-out="place['default_days']"/> Days / <t t-out="place['default_days'] - 1"/> Nights</div>
+                                </div>
+                            </div>
+                            <div class="gt-info-tile">
+                                <i class="fa fa-compass gt-info-icon" aria-hidden="true"/>
+                                <div>
+                                    <div class="gt-info-lbl">Pace / Difficulty</div>
+                                    <div class="gt-info-val" t-out="detail['difficulty']"/>
+                                </div>
+                            </div>
+                            <div class="gt-info-tile">
+                                <i class="fa fa-users gt-info-icon" aria-hidden="true"/>
+                                <div>
+                                    <div class="gt-info-lbl">Recommended Age</div>
+                                    <div class="gt-info-val" t-out="detail['age_group']"/>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- Join Us From (Interactive Departure Hub Selector) -->
+                    <section class="gt-dest-block">
+                        <h2 class="gt-serif h3 mb-3">Join from your city</h2>
+                        <div class="gt-hub-grid">
+                            <button t-foreach="detail['hubs']" t-as="hub"
+                                    type="button"
+                                    t-attf-class="gt-hub-card #{'active' if hub_index == 0 else ''}"
+                                    t-att-data-gt-hub="hub['city']"
+                                    t-att-data-gt-price="hub['price']"
+                                    t-att-data-gt-mode="hub['mode']">
+                                <div class="gt-hub-badge" t-out="hub['days_label']"/>
+                                <div class="gt-hub-city" t-out="hub['city']"/>
+                                <div class="gt-hub-price"><t t-out="symbol"/><t t-out="'{:,}'.format(hub['price'])"/></div>
+                                <div class="gt-hub-mode" t-out="hub['mode']"/>
+                            </button>
+                        </div>
+                    </section>
+
+                    <!-- Departure Dates Selector -->
+                    <section class="gt-dest-block" t-if="detail['months']">
+                        <h2 class="gt-serif h3 mb-2">Departure dates</h2>
+                        <p class="small gt-muted mb-3">Select your preferred start date — we will auto-allocate all itinerary sections &amp; budgets from it.</p>
+                        <div class="d-flex flex-wrap gap-2 mb-3">
+                            <button t-foreach="detail['months']" t-as="mo"
+                                    type="button"
+                                    t-attf-class="gt-region-chip #{'active' if mo_index == 0 else ''}"
+                                    t-att-data-gt-month-btn="mo['key']"
+                                    t-out="mo['label']"/>
+                        </div>
+                        <div t-foreach="detail['months']" t-as="mo"
+                             t-att-data-gt-month-dates="mo['key']"
+                             t-attf-class="d-flex flex-wrap gap-2 #{'d-none' if mo_index != 0 else ''}">
+                            <button t-foreach="mo['dates']" t-as="dt"
+                                    type="button"
+                                    t-attf-class="gt-date-chip #{'active' if (mo_index == 0 and dt_index == 0) else ''}"
+                                    t-att-data-gt-start-iso="dt['iso']"
+                                    t-att-data-gt-start-label="dt['label']"
+                                    t-out="dt['day']"/>
+                        </div>
+                    </section>
+
+                    <!-- Rich Day-by-Day Itinerary Cards (with banner image & expandable Know More) -->
+                    <section class="gt-dest-block">
+                        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                            <h2 class="gt-serif h3 mb-0">Day-by-day itinerary</h2>
+                            <a t-attf-href="/trips/new?slug=#{place['slug']}" class="btn btn-sm btn-outline-secondary">Customize Dates</a>
+                        </div>
+                        <div class="gt-day-timeline">
+                            <article t-foreach="detail['day_cards']" t-as="dc" class="gt-day-card">
+                                <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-2">
+                                    <div>
+                                        <div class="small fw-semibold" style="color: #7C361E;">
+                                            Day <t t-out="dc['day_num']"/> · <t t-out="dc['city']"/>
+                                        </div>
+                                        <h3 class="gt-serif h4 mb-1" t-out="dc['title']"/>
+                                        <p class="small gt-muted mb-0" t-out="dc['summary']"/>
+                                    </div>
+                                    <button type="button" class="btn btn-sm btn-link text-decoration-none p-0 fw-semibold"
+                                            style="color: #7C361E;"
+                                            data-bs-toggle="collapse"
+                                            t-attf-data-bs-target="#gt-day-more-#{dc['day_num']}">
+                                        Know More
+                                    </button>
+                                </div>
+                                <div class="gt-day-banner-img">
+                                    <img t-att-src="dc['image']" t-att-alt="dc['title']" loading="lazy"/>
+                                </div>
+                                <div t-attf-id="gt-day-more-#{dc['day_num']}" class="collapse mt-3">
+                                    <div class="rounded p-3 small" style="background-color: #FAF7F2; border: 1px solid #E6DED4;">
+                                        <div class="fw-semibold text-dark mb-1">Featured highlight: <t t-out="dc['activity_name']"/> (<t t-out="dc['duration']"/>)</div>
+                                        <div class="gt-muted mb-1">Estimated day spend: <strong style="color: #7C361E;"><t t-out="symbol"/><t t-out="'{:,}'.format(dc['budget_hint'])"/></strong></div>
+                                        <div class="gt-muted">Section activities: <t t-out="', '.join(dc['highlights'])"/></div>
+                                    </div>
+                                </div>
+                            </article>
+                        </div>
+                    </section>
+
+                    <!-- Attractions & Places to Visit -->
+                    <section class="gt-dest-block">
+                        <h2 class="gt-serif h3 mb-3">Attractions &amp; places to visit</h2>
+                        <div class="gt-attractions-grid">
+                            <div t-foreach="detail['attractions']" t-as="att" class="gt-attraction-card">
+                                <img t-att-src="att['image']" t-att-alt="att['title']" loading="lazy"/>
+                                <div class="gt-attraction-scrim"/>
+                                <div class="gt-attraction-caption">
+                                    <div class="gt-att-title" t-out="att['title']"/>
+                                    <div class="gt-att-meta"><t t-out="att['city']"/> · <t t-out="att['duration']"/></div>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- Inclusions & Exclusions -->
+                    <section class="gt-dest-block">
+                        <div class="row g-4">
+                            <div class="col-md-6">
+                                <h2 class="gt-serif h4 mb-2" style="color: #4B6A58;">
+                                    <i class="fa fa-check-circle me-2" aria-hidden="true"/>Inclusions
+                                </h2>
+                                <ul class="list-unstyled small mb-0 d-flex flex-column gap-2">
+                                    <li t-foreach="detail['inclusions']" t-as="inc" class="d-flex gap-2">
+                                        <i class="fa fa-check mt-1" style="color: #4B6A58;" aria-hidden="true"/>
+                                        <span class="gt-muted" t-out="inc"/>
+                                    </li>
+                                </ul>
+                            </div>
+                            <div class="col-md-6">
+                                <h2 class="gt-serif h4 mb-2" style="color: #B42318;">
+                                    <i class="fa fa-times-circle me-2" aria-hidden="true"/>Exclusions
+                                </h2>
+                                <ul class="list-unstyled small mb-0 d-flex flex-column gap-2">
+                                    <li t-foreach="detail['exclusions']" t-as="exc" class="d-flex gap-2">
+                                        <i class="fa fa-times mt-1" style="color: #B42318;" aria-hidden="true"/>
+                                        <span class="gt-muted" t-out="exc"/>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- Stay Details -->
+                    <section class="gt-dest-block">
+                        <h2 class="gt-serif h3 mb-3">Stay details</h2>
+                        <div class="gt-trips-grid">
+                            <div t-foreach="detail['stays']" t-as="st" class="gt-editorial-trip-card">
+                                <div class="gt-trip-img-wrap">
+                                    <img t-att-src="st['image']" t-att-alt="st['city']" loading="lazy"/>
+                                </div>
+                                <div class="gt-trip-body py-2 px-3">
+                                    <div class="gt-trip-dates"><t t-out="st['nights']"/> Nights</div>
+                                    <div class="gt-trip-title" style="font-size: 0.94rem;" t-out="st['city']"/>
+                                    <p class="gt-trip-meta" t-out="st['type']"/>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- Quick Links & Policies -->
+                    <section class="gt-dest-block border-bottom-0">
+                        <h2 class="gt-serif h4 mb-2">Quick links &amp; policies</h2>
+                        <div class="d-flex flex-wrap gap-2">
+                            <span t-foreach="detail['policies']" t-as="pol" class="gt-region-chip" t-out="pol"/>
+                        </div>
+                    </section>
+                </div>
+
+                <!-- Right Sticky Booking / Auto-Build Card -->
+                <div class="col-lg-4">
+                    <div class="gt-sticky-book-card">
+                        <div class="d-flex align-items-baseline gap-1 mb-1">
+                            <span class="gt-serif" style="font-size: 2.25rem; font-weight: 600; color: #231F1B;" id="gt-book-price">
+                                <t t-out="symbol"/><t t-out="'{:,}'.format(default_hub['price'] if default_hub else place['est_budget'])"/>
+                            </span>
+                            <span class="small gt-muted">/ person</span>
+                        </div>
+                        <div class="small gt-muted mb-3">
+                            Joining from <strong class="text-dark" id="gt-book-hub" t-out="default_hub['city'] if default_hub else 'Local Join'"/>
+                            · <span id="gt-book-date-lbl" t-out="detail['months'][0]['dates'][0]['label'] if detail['months'] and detail['months'][0]['dates'] else 'Flexible dates'"/>
+                        </div>
+
+                        <div class="fw-semibold small mb-2">Includes</div>
+                        <div class="d-flex flex-column gap-2 mb-3">
+                            <div class="gt-inc-pill"><i class="fa fa-bed me-2"/>Stays across all 3 sections</div>
+                            <div class="gt-inc-pill"><i class="fa fa-train me-2"/>Local transit &amp; transfers</div>
+                            <div class="gt-inc-pill"><i class="fa fa-cutlery me-2"/>Regional meal budget plan</div>
+                            <div class="gt-inc-pill"><i class="fa fa-map-signs me-2"/>6 pre-scheduled activities</div>
+                            <div class="gt-inc-pill"><i class="fa fa-line-chart me-2"/>Live FX &amp; budget charts</div>
+                            <div class="gt-inc-pill"><i class="fa fa-share-alt me-2"/>Shareable itinerary link</div>
+                        </div>
+
+                        <form t-att-action="book_url or ('/destinations/' + place['slug'] + '/book')" method="post">
+                            <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                            <input type="hidden" id="gt-book-date-input" name="date_start" t-att-value="default_date"/>
+                            <input type="hidden" id="gt-book-hub-input" name="departure_hub" t-att-value="default_hub['city'] if default_hub else ''"/>
+                            <input type="hidden" id="gt-book-budget-input" name="budget_limit" t-att-value="default_hub['price'] if default_hub else place['est_budget']"/>
+                            <button type="submit" class="btn gt-btn-accent w-100 py-2 fw-semibold mb-2">
+                                Plan &amp; Auto-Build Itinerary
+                            </button>
+                        </form>
+                        <a t-attf-href="/trips/new?slug=#{place['slug']}" class="btn btn-outline-secondary btn-sm w-100">
+                            Customize dates &amp; budget first
+                        </a>
+
+                        <div class="mt-3 p-3 rounded small" style="background-color: #FAF7F2; border: 1px solid #E6DED4;">
+                            <div class="fw-semibold" style="color: #7C361E;">1-Click Itinerary Ready</div>
+                            <div class="gt-muted mt-1">Creates all 3 sections, 6 activities, and 15 expense lines inside your planner automatically.</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Similar Adventures -->
+            <section class="mt-5 pt-4 border-top" style="border-color: #E6DED4 !important;">
+                <div class="gt-section-head">
+                    <h2 class="gt-section-title">Similar adventures</h2>
+                    <a href="/trips/dashboard" class="gt-section-meta text-decoration-none">View all destinations</a>
+                </div>
+                <div class="gt-regions-grid" style="grid-template-columns: repeat(4, minmax(0, 1fr));">
+                    <a t-foreach="detail['similar']" t-as="sim"
+                       t-att-href="(similar_prefix or '/destinations/') + sim['slug']"
+                       class="gt-region-card">
+                        <div class="gt-region-img-wrap">
+                            <img t-att-src="sim['image']" t-att-alt="sim['title']" loading="lazy"/>
+                        </div>
+                        <div class="gt-region-body">
+                            <div class="gt-trip-dates mb-1"><t t-out="sim['default_days']"/> days · <t t-out="sim['country_label']"/></div>
+                            <div class="gt-region-title" t-out="sim['title']"/>
+                            <div class="gt-region-meta"><t t-out="symbol"/><t t-out="'{:,}'.format(sim['est_budget'])"/> est.</div>
+                        </div>
+                    </a>
+                </div>
+            </section>
+        </t>
+    </template>
+
+    <!-- Screen 11: Global Calendar View (/calendar) -->
+    <template id="page_global_calendar" name="GlobalTrotter Calendar View (Screen 11)">
+        <t t-call="gt_travel.gt_layout">
+            <div class="gt-toolbar mt-1" role="search">
+                <div class="gt-search-wrap">
+                    <input id="gt-gcal-search" type="search" class="gt-search-input" placeholder="Highlight a trip on the calendar..." aria-label="Search trips on calendar"/>
+                    <i class="fa fa-search gt-search-icon" aria-hidden="true"/>
+                </div>
+                <div class="gt-toolbar-controls">
+                    <label class="gt-filter-pill" for="gt-gcal-filter">
+                        <i class="fa fa-sliders gt-pill-icon" aria-hidden="true"/>
+                        <span class="gt-muted">Filter:</span>
+                        <select id="gt-gcal-filter">
+                            <option value="all" selected="selected">All statuses</option>
+                            <option value="upcoming">Up-coming</option>
+                            <option value="ongoing">Ongoing</option>
+                            <option value="completed">Completed</option>
+                            <option value="draft">Draft</option>
+                        </select>
+                    </label>
+                    <a href="/trips/new" class="btn gt-btn-accent btn-sm px-3" style="height: 44px; display: inline-flex; align-items: center;">+ Plan a trip</a>
+                </div>
+            </div>
+
+            <div class="text-center mb-3">
+                <h1 class="gt-serif mb-0" style="font-size: 2.35rem;">Calendar view</h1>
+            </div>
+
+            <div class="gt-card p-3 p-md-4 mb-4">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <a t-attf-href="/calendar?month=#{prev_month}" class="btn btn-sm btn-outline-secondary px-3">
+                        <i class="fa fa-arrow-left me-1" aria-hidden="true"/>Prev
+                    </a>
+                    <h2 class="gt-serif h3 mb-0" t-out="month_label"/>
+                    <a t-attf-href="/calendar?month=#{next_month}" class="btn btn-sm btn-outline-secondary px-3">
+                        Next<i class="fa fa-arrow-right ms-1" aria-hidden="true"/>
+                    </a>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table table-bordered gt-global-cal mb-0">
+                        <thead>
+                            <tr>
+                                <th>SUN</th><th>MON</th><th>TUE</th><th>WED</th><th>THU</th><th>FRI</th><th>SAT</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr t-foreach="weeks_data" t-as="week">
+                                <td t-foreach="week" t-as="cell"
+                                    t-attf-class="#{'is-outside' if not cell['in_month'] else ''} #{'is-today' if cell['is_today'] else ''} #{'has-trip' if cell['has_trip'] else ''}">
+                                    <div class="gt-cal-day-num" t-out="cell['day']"/>
+                                    <div class="d-flex flex-column gap-1">
+                                        <a t-foreach="cell['trips']" t-as="tr"
+                                           t-attf-href="/trips/#{tr['id']}"
+                                           t-attf-class="gt-cal-bar #{tr['tone']}"
+                                           t-att-data-cal-name="tr['name']"
+                                           t-att-data-cal-state="tr['state']"
+                                           t-att-title="tr['name'] + ' (' + str(tr['days']) + ' days)'">
+                                            <t t-out="tr['name']"/>
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Scheduled Trips Legend below calendar -->
+            <section>
+                <div class="gt-section-head">
+                    <h2 class="gt-section-title">Scheduled trips</h2>
+                    <span class="gt-section-meta"><t t-out="len(all_trips)"/> total</span>
+                </div>
+                <t t-if="all_trips">
+                    <div class="gt-trips-grid">
+                        <a t-foreach="all_trips" t-as="tr" t-attf-href="/trips/#{tr.id}" class="gt-card p-3 text-decoration-none text-dark">
+                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                <span class="gt-badge-sync gt-badge-cache text-capitalize" t-out="tr.state"/>
+                                <span class="small gt-muted"><t t-out="tr.duration_days"/> days</span>
+                            </div>
+                            <div class="gt-serif h4 mb-1" t-out="tr.name"/>
+                            <div class="small gt-muted"><t t-out="tr.date_start"/> – <t t-out="tr.date_end"/> · <t t-out="tr.stop_count"/> sections</div>
+                        </a>
+                    </div>
+                </t>
+                <div t-else="" class="gt-overview-empty">
+                    <span>No trips scheduled yet. Click any destination below to auto-build an itinerary onto your calendar.</span>
+                    <a href="/trips/new" class="btn btn-sm gt-btn-accent">+ Plan a trip</a>
+                </div>
+            </section>
+        </t>
+    </template>
+
+    <!-- Screen 12: Administrator Panel (/admin) -->
+    <template id="page_admin_panel" name="GlobalTrotter Admin Panel (Screen 12)">
+        <t t-call="gt_travel.gt_layout">
+            <script src="/web/static/lib/Chart/Chart.js"/>
+
+            <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-3">
+                <div>
+                    <h1 class="gt-serif mb-0" style="font-size: 2.3rem;">Admin panel &amp; analytics</h1>
+                </div>
+                <div class="d-flex gap-2">
+                    <a href="/web" class="btn btn-sm btn-outline-secondary">Odoo Backend</a>
+                    <a href="/trips/dashboard" class="btn btn-sm gt-btn-accent">Traveler View</a>
+                </div>
+            </div>
+
+            <div t-if="notice" class="alert alert-success py-2 small" t-out="notice"/>
+            <div t-if="error" class="alert alert-danger py-2 small" t-out="error"/>
+
+            <!-- Toolbar matching Screen 12 Wireframe -->
+            <div class="gt-toolbar mt-2 mb-3" role="search">
+                <div class="gt-search-wrap">
+                    <input id="gt-admin-search" type="search" class="gt-search-input" placeholder="Search users, cities, activities, or trips..." aria-label="Search admin panel"/>
+                    <i class="fa fa-search gt-search-icon" aria-hidden="true"/>
+                </div>
+            </div>
+
+            <!-- 4 Exact Wireframe Tabs -->
+            <div class="gt-admin-tabs mb-4">
+                <a t-attf-href="/admin?tab=users" t-attf-class="gt-admin-tab #{'active' if active_tab == 'users' else ''}">
+                    <i class="fa fa-users me-1"/>Manage Users
+                </a>
+                <a t-attf-href="/admin?tab=cities" t-attf-class="gt-admin-tab #{'active' if active_tab == 'cities' else ''}">
+                    <i class="fa fa-map-marker me-1"/>Popular Cities
+                </a>
+                <a t-attf-href="/admin?tab=activities" t-attf-class="gt-admin-tab #{'active' if active_tab == 'activities' else ''}">
+                    <i class="fa fa-compass me-1"/>Popular Activities
+                </a>
+                <a t-attf-href="/admin?tab=analytics" t-attf-class="gt-admin-tab #{'active' if active_tab == 'analytics' else ''}">
+                    <i class="fa fa-bar-chart me-1"/>User Trends &amp; Analytics
+                </a>
+            </div>
+
+            <!-- Tab 1: Manage Users -->
+            <t t-if="active_tab == 'users'">
+                <div class="gt-card p-4">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h2 class="gt-serif h3 mb-0">Manage users</h2>
+                        <span class="small gt-muted"><t t-out="active_users"/> active of <t t-out="total_users"/></span>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table align-middle mb-0" data-gt-admin-table="1">
+                            <thead>
+                                <tr>
+                                    <th>User</th>
+                                    <th>Email / Login</th>
+                                    <th>Role</th>
+                                    <th class="text-center">Trips</th>
+                                    <th class="text-end">Total Spend</th>
+                                    <th>Status</th>
+                                    <th class="text-end">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr t-foreach="user_rows" t-as="u" t-att-data-admin-search="u['name'] + ' ' + u['login'] + ' ' + u['role']">
+                                    <td class="fw-semibold" t-out="u['name']"/>
+                                    <td class="small gt-muted" t-out="u['email']"/>
+                                    <td><span class="gt-badge-sync gt-badge-cache" t-out="u['role']"/></td>
+                                    <td class="text-center fw-semibold" t-out="u['trip_count']"/>
+                                    <td class="text-end small"><t t-out="symbol"/><t t-out="'%.0f' % u['total_spend']"/></td>
+                                    <td>
+                                        <span t-if="u['active']" class="gt-badge-sync gt-badge-live">Active</span>
+                                        <span t-else="" class="gt-badge-sync gt-badge-overbudget">Archived</span>
+                                    </td>
+                                    <td class="text-end">
+                                        <form t-if="not u['is_protected']" t-attf-action="/admin/users/#{u['id']}/toggle" method="post" class="d-inline">
+                                            <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                            <button type="submit" t-attf-class="btn btn-sm #{'btn-outline-danger' if u['active'] else 'btn-outline-primary'}">
+                                                <t t-if="u['active']">Archive</t>
+                                                <t t-else="">Restore</t>
+                                            </button>
+                                        </form>
+                                        <span t-else="" class="small gt-muted">Protected</span>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </t>
+
+            <!-- Tab 2: Popular Cities -->
+            <t t-elif="active_tab == 'cities'">
+                <div class="gt-card p-4">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h2 class="gt-serif h3 mb-0">Popular cities</h2>
+                        <span class="small gt-muted"><t t-out="total_cities"/> catalog cities</span>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table align-middle mb-0" data-gt-admin-table="1">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>City</th>
+                                    <th>Country / Region</th>
+                                    <th class="text-center">In Trips</th>
+                                    <th class="text-center">Score</th>
+                                    <th>Weather</th>
+                                    <th>Source</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr t-foreach="city_rows" t-as="c" t-att-data-admin-search="c['name'] + ' ' + c['country'] + ' ' + c['region']">
+                                    <td class="small gt-muted" t-out="c_index + 1"/>
+                                    <td class="fw-semibold" t-out="c['name']"/>
+                                    <td class="small gt-muted"><t t-out="c['country']"/><t t-if="c['region']"> · <t t-out="c['region']"/></t></td>
+                                    <td class="text-center"><span class="gt-section-badge" t-out="c['stops_used']"/></td>
+                                    <td class="text-center small" t-out="c['popularity']"/>
+                                    <td class="small gt-muted" t-out="c['weather']"/>
+                                    <td><span class="gt-badge-sync gt-badge-cache" t-out="c['source']"/></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </t>
+
+            <!-- Tab 3: Popular Activities -->
+            <t t-elif="active_tab == 'activities'">
+                <div class="gt-card p-4">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h2 class="gt-serif h3 mb-0">Popular activities</h2>
+                        <span class="small gt-muted"><t t-out="total_activities"/> catalog activities</span>
+                    </div>
+                    <div class="table-responsive">
+                        <table class="table align-middle mb-0" data-gt-admin-table="1">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Activity</th>
+                                    <th>City</th>
+                                    <th>Category</th>
+                                    <th class="text-center">Hours</th>
+                                    <th class="text-end">Base Cost</th>
+                                    <th class="text-center">Scheduled</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr t-foreach="act_rows" t-as="a" t-att-data-admin-search="a['name'] + ' ' + a['city'] + ' ' + a['category']">
+                                    <td class="small gt-muted" t-out="a_index + 1"/>
+                                    <td class="fw-semibold" t-out="a['name']"/>
+                                    <td class="small gt-muted" t-out="a['city']"/>
+                                    <td><span class="gt-badge-sync gt-badge-cache" t-out="a['category']"/></td>
+                                    <td class="text-center small"><t t-out="'%.1f' % a['duration']"/>h</td>
+                                    <td class="text-end small"><t t-out="symbol"/><t t-out="'%.0f' % a['cost']"/></td>
+                                    <td class="text-center"><span class="gt-section-badge" t-out="a['used_count']"/></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </t>
+
+            <!-- Tab 4: User Trends & Analytics (matches Wireframe Pie + Line + Bar Dashboard) -->
+            <t t-else="">
+                <div id="gt-admin-chart-data" t-att-data-analytics-json="analytics_json" class="d-none"/>
+
+                <div class="row g-3 mb-4">
+                    <div class="col-6 col-lg-3">
+                        <div class="gt-card p-3">
+                            <div class="small gt-muted">Active / Total Users</div>
+                            <div class="gt-kpi-value"><t t-out="active_users"/> / <t t-out="total_users"/></div>
+                        </div>
+                    </div>
+                    <div class="col-6 col-lg-3">
+                        <div class="gt-card p-3">
+                            <div class="small gt-muted">Total Trips (Avg / User)</div>
+                            <div class="gt-kpi-value"><t t-out="total_trips"/> <span class="small fw-normal gt-muted" style="font-size: 0.9rem;">(<t t-out="'%.1f' % avg_trips_per_user"/>)</span></div>
+                        </div>
+                    </div>
+                    <div class="col-6 col-lg-3">
+                        <div class="gt-card p-3">
+                            <div class="small gt-muted">Shared / Cloned Trips</div>
+                            <div class="gt-kpi-value"><t t-out="shared_trips_count"/> / <t t-out="cloned_trips_count"/></div>
+                        </div>
+                    </div>
+                    <div class="col-6 col-lg-3">
+                        <div class="gt-card p-3">
+                            <div class="small gt-muted">Posts / Helpful Votes</div>
+                            <div class="gt-kpi-value"><t t-out="total_posts"/> / <t t-out="total_helpful_votes"/></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Dedicated Trips Created Table (Screen 13 Requirement) -->
+                <div class="gt-card p-4 mb-4">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h2 class="gt-serif h4 mb-0">Trips created</h2>
+                        <span class="small gt-muted"><t t-out="total_trips"/> total · <t t-out="symbol"/><t t-out="'%.0f' % total_planned_budget"/> planned budget</span>
+                    </div>
+                    <t t-if="all_trip_rows">
+                        <div class="table-responsive">
+                            <table class="table align-middle mb-0" data-gt-admin-table="1">
+                                <thead>
+                                    <tr>
+                                        <th>Trip</th>
+                                        <th>Owner</th>
+                                        <th>Dates</th>
+                                        <th class="text-center">Stops</th>
+                                        <th class="text-end">Total Cost</th>
+                                        <th>Status</th>
+                                        <th>Shared</th>
+                                        <th>Cloned From</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr t-foreach="all_trip_rows" t-as="tr" t-att-data-admin-search="tr['name'] + ' ' + tr['owner'] + ' ' + tr['state']">
+                                        <td><a t-attf-href="/trips/#{tr['id']}" class="fw-semibold text-decoration-none" t-out="tr['name']"/></td>
+                                        <td class="small gt-muted" t-out="tr['owner']"/>
+                                        <td class="small gt-muted" t-out="tr['dates']"/>
+                                        <td class="text-center small" t-out="tr['stops']"/>
+                                        <td class="text-end small fw-semibold"><t t-out="tr['currency']"/><t t-out="'%.0f' % tr['total_cost']"/></td>
+                                        <td><span class="gt-badge-sync gt-badge-cache text-capitalize" t-out="tr['state']"/></td>
+                                        <td>
+                                            <span t-if="tr['is_public']" class="gt-badge-sync gt-badge-live">Public</span>
+                                            <span t-else="" class="small gt-muted">Private</span>
+                                        </td>
+                                        <td class="small gt-muted" t-out="tr['cloned_from'] or '—'"/>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </t>
+                    <p t-else="" class="small gt-muted mb-0">No trips created yet.</p>
+                </div>
+
+                <!-- Wireframe Top Row: Quick List + Pie Chart -->
+                <div class="row g-4 mb-4">
+                    <div class="col-lg-6">
+                        <div class="gt-card p-4 h-100">
+                            <h2 class="gt-serif h4 mb-3">Recent user trips</h2>
+                            <t t-if="recent_trips">
+                                <div class="d-flex flex-column gap-2">
+                                    <a t-foreach="recent_trips[:5]" t-as="rt" t-attf-href="/trips/#{rt.id}" class="d-flex justify-content-between align-items-center p-2 rounded text-decoration-none text-dark" style="background-color: #FAF7F2; border: 1px solid #ECE5DC;">
+                                        <div class="min-w-0">
+                                            <div class="fw-semibold small text-truncate" t-out="rt.name"/>
+                                            <div class="small gt-muted"><t t-out="rt.owner_id.name"/> · <t t-out="rt.date_start"/></div>
+                                        </div>
+                                        <span class="gt-badge-sync gt-badge-cache text-capitalize" t-out="rt.state"/>
+                                    </a>
+                                </div>
+                            </t>
+                            <p t-else="" class="small gt-muted mb-0">No user trips created yet.</p>
+                        </div>
+                    </div>
+                    <div class="col-lg-6">
+                        <div class="gt-card p-4 h-100">
+                            <h2 class="gt-serif h4 mb-3">Trips by status</h2>
+                            <div style="height: 240px; position: relative;">
+                                <canvas id="gt-admin-pie-chart"/>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Wireframe Middle Row: Line Chart (User Trends over Time) -->
+                <div class="gt-card p-4 mb-4">
+                    <h2 class="gt-serif h4 mb-3">Monthly trip trend</h2>
+                    <div style="height: 250px; position: relative;">
+                        <canvas id="gt-admin-line-chart"/>
+                    </div>
+                </div>
+
+                <!-- Wireframe Bottom Row: Bar Chart + Summary Breakdown -->
+                <div class="row g-4">
+                    <div class="col-lg-7">
+                        <div class="gt-card p-4 h-100">
+                            <h2 class="gt-serif h4 mb-3">Top popular cities</h2>
+                            <div style="height: 240px; position: relative;">
+                                <canvas id="gt-admin-bar-chart"/>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-5">
+                        <div class="gt-card p-4 h-100">
+                            <h2 class="gt-serif h4 mb-3">Platform summary</h2>
+                            <div class="d-flex flex-column gap-3 small">
+                                <div class="d-flex justify-content-between border-bottom pb-2">
+                                    <span class="gt-muted">Active Travelers</span>
+                                    <strong t-out="active_users"/>
+                                </div>
+                                <div class="d-flex justify-content-between border-bottom pb-2">
+                                    <span class="gt-muted">Catalog Cities</span>
+                                    <strong t-out="total_cities"/>
+                                </div>
+                                <div class="d-flex justify-content-between border-bottom pb-2">
+                                    <span class="gt-muted">Catalog Activities</span>
+                                    <strong t-out="total_activities"/>
+                                </div>
+                                <div class="d-flex justify-content-between border-bottom pb-2">
+                                    <span class="gt-muted">Community Stories</span>
+                                    <strong t-out="total_posts"/>
+                                </div>
+                                <div class="d-flex justify-content-between">
+                                    <span class="gt-muted">Curated Auto-Itineraries</span>
+                                    <strong>10 (5 India · 5 World)</strong>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </t>
+        </t>
+    </template>
+
+    <!-- Website & Travel Analytics Page (/analytics — works for Admin & Travelers) -->
+    <template id="page_website_analytics" name="GlobalTrotter Website Analytics">
+        <t t-call="gt_travel.gt_layout">
+            <script src="/web/static/lib/Chart/Chart.js"/>
+            <div id="gt-admin-chart-data" t-att-data-analytics-json="analytics_json" class="d-none"/>
+
+            <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-4 pb-2 border-bottom" style="border-color: #E6DED4 !important;">
+                <div>
+                    <div class="text-uppercase small fw-semibold gt-muted" style="letter-spacing: 0.1em; font-size: 0.7rem;">
+                        <t t-if="is_admin">Site-Wide Analytics · Administrator</t>
+                        <t t-else="">Personal Analytics · Traveler</t>
+                    </div>
+                    <h1 class="gt-serif mb-1" style="font-size: 2.3rem;" t-out="scope_title"/>
+                    <p class="small gt-muted mb-0" t-out="scope_sub"/>
+                </div>
+                <div class="d-flex flex-wrap gap-2">
+                    <a t-if="is_admin" href="/admin?tab=analytics" class="btn btn-sm btn-outline-primary">Full Admin Console</a>
+                    <a href="/trips/new" class="btn btn-sm gt-btn-accent">+ Plan a trip</a>
+                </div>
+            </div>
+
+            <!-- KPI Strip -->
+            <div class="row g-3 mb-4">
+                <div class="col-6 col-lg-3">
+                    <div class="gt-card p-3 h-100">
+                        <div class="small gt-muted">Trips Planned</div>
+                        <div class="gt-kpi-value" t-out="trip_count"/>
+                        <div class="small gt-muted"><t t-out="total_days"/> total travel days</div>
+                    </div>
+                </div>
+                <div class="col-6 col-lg-3">
+                    <div class="gt-card p-3 h-100">
+                        <div class="small gt-muted">Sections &amp; Stops</div>
+                        <div class="gt-kpi-value" t-out="stop_count"/>
+                        <div class="small gt-muted"><t t-out="activity_count"/> scheduled activities</div>
+                    </div>
+                </div>
+                <div class="col-6 col-lg-3">
+                    <div class="gt-card p-3 h-100">
+                        <div class="small gt-muted">Estimated Spend</div>
+                        <div class="gt-kpi-value"><t t-out="symbol"/><t t-out="'%.0f' % total_spend"/></div>
+                        <div class="small gt-muted">Avg <t t-out="symbol"/><t t-out="'%.0f' % avg_spend"/> / trip</div>
+                    </div>
+                </div>
+                <div class="col-6 col-lg-3">
+                    <div class="gt-card p-3 h-100">
+                        <div class="small gt-muted">Community &amp; Visitors</div>
+                        <div class="gt-kpi-value" t-out="post_count"/>
+                        <div class="small gt-muted"><t t-out="visitor_count"/> tracked visitors</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Charts Row 1: Trips by Status (Pie/Doughnut) + Monthly Trend (Line) -->
+            <div class="row g-4 mb-4">
+                <div class="col-lg-5">
+                    <div class="gt-card p-4 h-100">
+                        <h2 class="gt-serif h4 mb-3">Trips by status</h2>
+                        <div style="height: 250px; position: relative;">
+                            <canvas id="gt-admin-pie-chart"/>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-7">
+                    <div class="gt-card p-4 h-100">
+                        <h2 class="gt-serif h4 mb-3">Monthly trip trend</h2>
+                        <div style="height: 250px; position: relative;">
+                            <canvas id="gt-admin-line-chart"/>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Charts Row 2: Top Destinations Bar Chart + Category Breakdown -->
+            <div class="row g-4 mb-4">
+                <div class="col-lg-7">
+                    <div class="gt-card p-4 h-100">
+                        <h2 class="gt-serif h4 mb-3">Top destinations</h2>
+                        <div style="height: 250px; position: relative;">
+                            <canvas id="gt-admin-bar-chart"/>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-5">
+                    <div class="gt-card p-4 h-100">
+                        <h2 class="gt-serif h4 mb-3">Activity mix</h2>
+                        <t t-if="top_categories">
+                            <div class="d-flex flex-column gap-2">
+                                <div t-foreach="top_categories" t-as="tc" class="d-flex justify-content-between align-items-center p-2 rounded" style="background-color: #FAF7F2; border: 1px solid #ECE5DC;">
+                                    <span class="small fw-semibold" t-out="tc['name']"/>
+                                    <span class="gt-section-badge" t-out="tc['count']"/>
+                                </div>
+                            </div>
+                        </t>
+                        <p t-else="" class="small gt-muted mb-0">Add trips or activities to see your breakdown.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Recent Trips Summary -->
+            <div class="gt-card p-4">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h2 class="gt-serif h4 mb-0">Recent trips</h2>
+                    <a href="/trips" class="small text-decoration-none fw-semibold">View all</a>
+                </div>
+                <t t-if="recent_trips">
+                    <div class="table-responsive">
+                        <table class="table align-middle mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Trip</th>
+                                    <th t-if="is_admin">Traveler</th>
+                                    <th>Dates</th>
+                                    <th class="text-center">Sections</th>
+                                    <th class="text-end">Spend / Budget</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr t-foreach="recent_trips" t-as="rt">
+                                    <td><a t-attf-href="/trips/#{rt.id}" class="fw-semibold text-decoration-none" t-out="rt.name"/></td>
+                                    <td t-if="is_admin" class="small gt-muted" t-out="rt.owner_id.name"/>
+                                    <td class="small gt-muted"><t t-out="rt.date_start"/> – <t t-out="rt.date_end"/></td>
+                                    <td class="text-center small" t-out="rt.stop_count"/>
+                                    <td class="text-end small">
+                                        <strong><t t-out="symbol"/><t t-out="'%.0f' % rt.total_cost"/></strong>
+                                        <span class="gt-muted" t-if="rt.budget_limit"> / <t t-out="symbol"/><t t-out="'%.0f' % rt.budget_limit"/></span>
+                                    </td>
+                                    <td><span class="gt-badge-sync gt-badge-cache text-capitalize" t-out="rt.state"/></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </t>
+                <div t-else="" class="gt-overview-empty">
+                    <span>No trips recorded yet. Start by auto-generating an India or World itinerary!</span>
+                    <a href="/trips/new" class="btn btn-sm gt-btn-accent">+ Plan a trip</a>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <!-- Events / Discover Your Next Adventure Catalog (All 19 Events) -->
+    <template id="page_adventures" name="GlobalTrotter Events &amp; Adventures">
+        <t t-call="gt_travel.gt_layout">
+            <!-- Top Terracotta Hero Banner -->
+            <section class="gt-events-hero mb-4">
+                <div class="gt-events-hero-inner">
+                    <div class="text-uppercase small fw-semibold mb-1" style="letter-spacing: 0.12em; opacity: 0.85; font-size: 0.7rem;">Curated Treks, Camps &amp; Expeditions</div>
+                    <h1 class="gt-serif mb-1" style="font-size: 2.55rem; color: #FFFFFF;">Discover Your Next Adventure</h1>
+                    <p class="small mb-0" style="color: rgba(255,255,255,0.88);">Browse through our curated list of 19 treks, road trips, astro camps, and coastal escapes across India.</p>
+                </div>
+            </section>
+
+            <!-- Search Bar + Live Count -->
+            <div class="gt-toolbar mt-0 mb-3" role="search">
+                <div class="gt-search-wrap">
+                    <input id="gt-ev-search" type="search" class="gt-search-input" placeholder="Search adventures, camps, regions, or treks..." aria-label="Search events"/>
+                    <i class="fa fa-search gt-search-icon" aria-hidden="true"/>
+                </div>
+                <span id="gt-ev-count" class="gt-section-meta fw-semibold px-2"><t t-out="len(events)"/> adventures</span>
+            </div>
+
+            <div class="gt-events-layout">
+                <!-- Left Sticky Filters Sidebar -->
+                <aside class="gt-events-sidebar" aria-label="Filter adventures">
+                    <div class="d-flex justify-content-between align-items-center mb-3 pb-2 border-bottom" style="border-color: #E6DED4 !important;">
+                        <div class="fw-bold small d-flex align-items-center gap-2">
+                            <i class="fa fa-sliders" style="color: #7C361E;"/>
+                            <span>Filters</span>
+                        </div>
+                        <button type="button" id="gt-ev-reset" class="btn btn-link btn-sm p-0 text-decoration-none fw-semibold" style="color: #7C361E; font-size: 0.72rem;">RESET</button>
+                    </div>
+
+                    <!-- Sort By -->
+                    <div class="gt-filter-group">
+                        <div class="gt-filter-heading">Sort By</div>
+                        <div class="d-flex flex-column gap-1">
+                            <label class="gt-filter-opt"><input type="radio" name="ev_sort" value="popular" checked="checked"/> Most Popular</label>
+                            <label class="gt-filter-opt"><input type="radio" name="ev_sort" value="newest"/> Newest First</label>
+                            <label class="gt-filter-opt"><input type="radio" name="ev_sort" value="price_asc"/> Price: Low To High</label>
+                            <label class="gt-filter-opt"><input type="radio" name="ev_sort" value="price_desc"/> Price: High To Low</label>
+                            <label class="gt-filter-opt"><input type="radio" name="ev_sort" value="name"/> Name A–Z</label>
+                        </div>
+                    </div>
+
+                    <!-- Event Type -->
+                    <div class="gt-filter-group">
+                        <div class="gt-filter-heading">Event Type</div>
+                        <div class="d-flex flex-column gap-1">
+                            <label t-foreach="event_types" t-as="et" class="gt-filter-opt">
+                                <input type="checkbox" class="gt-ev-type" t-att-value="et"/> <t t-out="et"/>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Region -->
+                    <div class="gt-filter-group">
+                        <div class="gt-filter-heading">Region</div>
+                        <div class="d-flex flex-column gap-1">
+                            <label t-foreach="event_regions" t-as="er" class="gt-filter-opt">
+                                <input type="checkbox" class="gt-ev-region" t-att-value="er"/> <t t-out="er"/>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Difficulty -->
+                    <div class="gt-filter-group">
+                        <div class="gt-filter-heading">Difficulty</div>
+                        <div class="d-flex flex-column gap-1">
+                            <label t-foreach="event_difficulties" t-as="ed" class="gt-filter-opt">
+                                <input type="checkbox" class="gt-ev-diff" t-att-value="ed"/> <t t-out="ed"/>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Price Range -->
+                    <div class="gt-filter-group border-bottom-0 pb-0 mb-0">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <div class="gt-filter-heading mb-0">Price Range</div>
+                            <span id="gt-ev-price-lbl" class="small fw-semibold" style="color: #7C361E; font-size: 0.72rem;">&#8377;0 – &#8377;25,000</span>
+                        </div>
+                        <input id="gt-ev-price" type="range" class="form-range" min="100" max="25000" step="500" value="25000"/>
+                    </div>
+                </aside>
+
+                <!-- Right Event Cards Grid (19 Events) -->
+                <div class="min-w-0">
+                    <div id="gt-ev-grid" class="gt-events-grid">
+                        <article t-foreach="events" t-as="ev"
+                                 class="gt-event-card"
+                                 data-gt-ev-card="1"
+                                 t-att-data-order="ev_index"
+                                 t-att-data-title="ev['title']"
+                                 t-att-data-type="ev['event_type']"
+                                 t-att-data-region="ev['region']"
+                                 t-att-data-diff="ev['difficulty']"
+                                 t-att-data-price="ev['price']"
+                                 t-att-data-pop="ev['popularity']"
+                                 t-att-data-search="ev['title'] + ' ' + ev['tagline'] + ' ' + ev['region'] + ' ' + ev['event_type'] + ' ' + ev['difficulty'] + ' ' + ev['city']">
+                            <a t-attf-href="/adventures/#{ev['slug']}" class="gt-event-img-wrap">
+                                <img t-att-src="ev['image']" t-att-alt="ev['title']" loading="lazy"/>
+                            </a>
+                            <div class="gt-event-body">
+                                <div class="d-flex justify-content-between align-items-center gap-2 mb-1 gt-event-meta">
+                                    <span><i class="fa fa-calendar-o me-1"/><t t-out="ev['days']"/> Days</span>
+                                    <span class="text-truncate"><i class="fa fa-map-marker me-1"/><t t-out="ev['region']"/></span>
+                                </div>
+                                <h2 class="gt-event-title" t-out="ev['title']"/>
+                                <p class="gt-event-tagline" t-out="ev['tagline']"/>
+
+                                <div class="d-flex justify-content-between align-items-end gap-2 my-2">
+                                    <div>
+                                        <div class="gt-micro-lbl">Starting From</div>
+                                        <div class="gt-event-price"><t t-out="symbol"/><t t-out="'{:,}'.format(ev['price'])"/></div>
+                                    </div>
+                                    <div class="text-end">
+                                        <div class="gt-micro-lbl">Difficulty</div>
+                                        <div class="gt-diff-bars" t-att-title="ev['difficulty']">
+                                            <t t-foreach="[1,2,3,4,5]" t-as="lvl">
+                                                <span t-attf-class="gt-diff-bar #{'is-on' if lvl &lt;= ev['diff_level'] else ''}"/>
+                                            </t>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="gt-event-months">
+                                    <t t-out="'  '.join(ev['months'][:5])"/>
+                                </div>
+                                <div class="gt-event-dates">
+                                    <span t-foreach="ev['dates'][:6]" t-as="dt"
+                                          t-attf-class="gt-ev-date-dot #{'is-first' if dt_index == 0 else ''}"
+                                          t-out="dt"/>
+                                </div>
+
+                                <div class="gt-event-actions mt-auto">
+                                    <a t-attf-href="/adventures/#{ev['slug']}" class="btn btn-sm btn-outline-secondary flex-fill">
+                                        <i class="fa fa-info-circle me-1"/>More Details
+                                    </a>
+                                    <form t-attf-action="/adventures/#{ev['slug']}/book" method="post" class="flex-fill m-0">
+                                        <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                                        <button type="submit" class="btn btn-sm gt-btn-accent w-100">
+                                            Plan Trip
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+                        </article>
+                    </div>
+                    <div id="gt-ev-empty" class="gt-empty-state d-none mt-3">
+                        <div class="gt-serif h4 text-dark mb-1">No matching adventures</div>
+                        <p class="small mb-2">Try widening your price range or clicking <strong>RESET</strong> in the Filters panel.</p>
+                    </div>
+                </div>
+            </div>
+        </t>
+    </template>
+</odoo>
